@@ -1,2 +1,111 @@
-#Invoicely
-App de facturation pour freelancers : factures, paiement Stripe, relances automatiques.
+# Invoicely
+
+Application SaaS de facturation pour freelancers : créez vos factures, envoyez-les par email, faites-les payer en ligne avec Stripe, et laissez l'app relancer automatiquement les retards.
+
+> Projet portfolio. Démo : _lien à venir après le déploiement_
+
+![CI](https://github.com/RedaElhajjami/invoicely/actions/workflows/ci.yml/badge.svg)
+
+## Fonctionnalités
+
+- **Connexion** email + mot de passe (Supabase Auth).
+- **Clients** : création, modification, suppression.
+- **Factures** : lignes (quantité décimale, prix unitaire), TVA, remise, total calculé, numéro automatique `INV-2026-0001`, statuts brouillon / envoyée / payée / en retard / annulée.
+- **PDF** généré côté serveur (WeasyPrint) et **page publique** `/i/<token>` : le client voit sa facture sans créer de compte.
+- **Envoi par email** (Resend) avec le lien de paiement et le PDF joint.
+- **Paiement en ligne** : Stripe Checkout + webhook qui marque la facture payée.
+- **Relances automatiques** : 3 jours avant l'échéance, le jour même, puis tous les 7 jours de retard (3 au maximum).
+- **Tableau de bord** : facturé, encaissé, en attente, en retard (par devise) et dernières factures.
+
+## Stack
+
+| Couche | Technologies |
+| --- | --- |
+| Front | Next.js 16 (App Router, TypeScript strict), Tailwind CSS 4 |
+| API | Python 3.12, FastAPI, Pydantic, supabase-py |
+| Base et auth | Supabase (Postgres, Auth, Row Level Security) |
+| Paiement | Stripe Checkout + webhooks (mode test) |
+| PDF / emails | WeasyPrint + Jinja2, Resend |
+| Qualité | pytest (67 tests), Playwright, Ruff, ESLint, GitHub Actions |
+| Déploiement | Vercel (front), Render (API), Supabase (base) |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    F[Freelancer<br/>navigateur] -->|Next.js| W[Front<br/>Vercel]
+    C[Client du freelancer] -->|/i/token| W
+    W -->|Auth| SA[Supabase Auth]
+    W -->|JWT dans Authorization| API[FastAPI<br/>Render]
+    API -->|requêtes avec le JWT : RLS| DB[(Supabase<br/>Postgres)]
+    API -->|Checkout Session| S[Stripe]
+    S -->|webhook signé| API
+    API -->|emails + PDF| R[Resend]
+    GH[GitHub Actions<br/>cron quotidien] -->|POST /jobs/reminders| API
+```
+
+- Le front envoie le **JWT Supabase** à FastAPI, qui le vérifie avec les **clés publiques (JWKS)** du projet : aucun secret JWT à stocker.
+- FastAPI interroge Postgres **avec le token de l'utilisateur** : les règles **RLS** s'appliquent, un freelancer ne peut jamais lire les données d'un autre, même en cas de bug dans l'API.
+- La clé secrète Supabase n'est utilisée que là où il n'y a pas d'utilisateur : page publique, webhook Stripe, relances.
+
+## Choix techniques
+
+- **Montants en centimes** (`bigint` en base, `int` en Python, entiers en TypeScript) : jamais de float pour de l'argent. Arrondi au demi supérieur, identique côté front et back.
+- **Webhook idempotent** : contrainte `unique` sur `stripe_payment_intent`. Si Stripe renvoie le même événement, aucun second paiement n'est créé.
+- **Numérotation sans doublon** : fonction Postgres `next_invoice_number()` avec un compteur par freelancer et par année (upsert atomique).
+- **Token public non devinable** : 24 octets aléatoires (48 caractères hexadécimaux), et un brouillon n'est jamais public.
+- **PDF sûr** : WeasyPrint ne peut charger que des images du Storage Supabase (pas d'accès au réseau interne).
+- **Aucune clé dans le code** : tout passe par des variables d'environnement (`.env.example`).
+
+## Lancer le projet en local
+
+Prérequis : Docker Desktop, Node 22, pnpm, un projet Supabase.
+
+```bash
+git clone https://github.com/RedaElhajjami/invoicely.git
+cd invoicely
+cp .env.example .env                       # puis remplir les valeurs
+cp frontend/.env.example frontend/.env.local
+
+pnpm dlx supabase link --project-ref <ref>
+pnpm dlx supabase db push --remote         # crée les tables et les règles RLS
+
+docker compose up --build                  # API sur http://localhost:8000 (doc : /docs)
+cd frontend && pnpm install && pnpm dev    # front sur http://localhost:3000
+```
+
+Paiements en local : `docker compose --profile stripe up` lance aussi le Stripe CLI, qui relaie les webhooks vers l'API. Copiez le `whsec_...` affiché dans `STRIPE_WEBHOOK_SECRET`.
+
+Sans `RESEND_API_KEY`, les emails sont affichés dans les logs au lieu d'être envoyés.
+
+## Variables d'environnement
+
+| Variable | Rôle |
+| --- | --- |
+| `SUPABASE_URL` | URL du projet Supabase |
+| `SUPABASE_ANON_KEY` | clé publishable (`sb_publishable_...`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | clé secrète (`sb_secret_...`), backend uniquement |
+| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Stripe en mode test |
+| `RESEND_API_KEY` / `EMAIL_FROM` | envoi des emails |
+| `FRONTEND_URL` | URL du front (CORS et liens dans les emails) |
+| `JOBS_SECRET` | protège `POST /jobs/reminders` |
+| `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` / `NEXT_PUBLIC_API_URL` | front |
+
+## Tests
+
+```bash
+docker compose exec backend pytest      # 67 tests : calculs, factures, PDF, Stripe, relances
+docker compose exec backend ruff check .
+cd frontend && pnpm lint && pnpm build && pnpm test:e2e   # Playwright
+```
+
+Les tests du backend remplacent Supabase, Stripe et Resend par des doublures en mémoire. Les signatures des webhooks Stripe sont, elles, vérifiées pour de vrai.
+
+## Structure
+
+```
+backend/    FastAPI : app/routers, app/services, app/schemas, app/templates, tests
+frontend/   Next.js : app/, components/, lib/, e2e/
+supabase/   migrations SQL (tables, RLS, numérotation)
+.github/    CI (tests + lint + build) et relances quotidiennes
+```

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; color: #111; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .logo { max-height: 60px; max-width: 180px; }
+  h1 { font-size: 22pt; margin: 0 0 4px; }
+  .muted { color: #666; }
+  .parties { display: flex; justify-content: space-between; margin: 28px 0; }
+  .parties div { width: 48%; }
+  .label { font-size: 8pt; text-transform: uppercase; color: #888; margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th { text-align: left; font-size: 8pt; text-transform: uppercase; color: #888;
+       border-bottom: 1px solid #ddd; padding: 6px 4px; }
+  td { padding: 8px 4px; border-bottom: 1px solid #f0f0f0; }
+  .right { text-align: right; }
+  .totals { width: 45%; margin-left: auto; margin-top: 16px; }
+  .totals td { border: none; padding: 3px 4px; }
+  .grand td { font-weight: bold; font-size: 12pt; border-top: 1px solid #111; padding-top: 6px; }
+  .status { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 8pt;
+            background: #eee; }
+  .paid { background: #d1fae5; color: #065f46; }
+  .footer { margin-top: 40px; font-size: 8pt; color: #888; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      {% if profile.logo_url %}<img class="logo" src="{{ profile.logo_url }}" alt="">{% endif %}
+      <div><strong>{{ profile.company or profile.full_name or "" }}</strong></div>
+      {% if profile.company and profile.full_name %}<div>{{ profile.full_name }}</div>{% endif %}
+      {% if profile.address %}<div class="muted">{{ profile.address }}</div>{% endif %}
+    </div>
+    <div class="right">
+      <h1>Facture</h1>
+      <div>{{ invoice.number }}</div>
+      {% if invoice.status == "paid" %}<div class="status paid">Payée</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="parties">
+    <div>
+      <div class="label">Facturé à</div>
+      <div><strong>{{ invoice.client.name }}</strong></div>
+      {% if invoice.client.company %}<div>{{ invoice.client.company }}</div>{% endif %}
+      <div class="muted">{{ invoice.client.email }}</div>
+      {% if invoice.client.address %}<div class="muted">{{ invoice.client.address }}</div>{% endif %}
+    </div>
+    <div class="right">
+      <div class="label">Date d'émission</div>
+      <div>{{ invoice.issue_date | date_fr }}</div>
+      <div class="label" style="margin-top: 8px">Échéance</div>
+      <div>{{ invoice.due_date | date_fr }}</div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Description</th><th class="right">Qté</th>
+          <th class="right">Prix unitaire</th><th class="right">Montant</th></tr>
+    </thead>
+    <tbody>
+      {% for item in invoice["items"] %}
+      <tr>
+        <td>{{ item.description }}</td>
+        <td class="right">{{ item.quantity | qty }}</td>
+        <td class="right">{{ item.unit_price | money(invoice.currency) }}</td>
+        <td class="right">{{ item.amount | money(invoice.currency) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr><td>Sous-total</td><td class="right">{{ invoice.subtotal | money(invoice.currency) }}</td></tr>
+    {% if invoice.discount %}
+    <tr><td>Remise</td><td class="right">− {{ invoice.discount | money(invoice.currency) }}</td></tr>
+    {% endif %}
+    <tr><td>TVA ({{ invoice.tax_rate | percent }})</td>
+        <td class="right">{{ tax | money(invoice.currency) }}</td></tr>
+    <tr class="grand"><td>Total</td><td class="right">{{ invoice.total | money(invoice.currency) }}</td></tr>
+  </table>
+
+  <div class="footer">Facture générée avec Invoicely.</div>
+</body>
+</html>

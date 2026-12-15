@@ -1,0 +1,11 @@
+<div style="font-family: Arial, sans-serif; max-width: 520px; margin: auto; color: #111">
+  <p>Bonjour {{ client_name }},</p>
+  <p>{{ issuer }} vous a envoyé la facture <strong>{{ number }}</strong>
+     d'un montant de <strong>{{ total }}</strong>, à régler avant le {{ due_date }}.</p>
+  <p style="margin: 28px 0">
+    <a href="{{ link }}" style="background:#111;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none">
+      Voir et payer la facture
+    </a>
+  </p>
+  <p style="color:#666;font-size:13px">La facture est aussi jointe en PDF à cet email.</p>
+</div>

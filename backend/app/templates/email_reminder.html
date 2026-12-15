@@ -1,0 +1,19 @@
+<div style="font-family: Arial, sans-serif; max-width: 520px; margin: auto; color: #111">
+  <p>Bonjour {{ client_name }},</p>
+  {% if kind == "before_due" %}
+  <p>Petit rappel : la facture <strong>{{ number }}</strong> de {{ issuer }}
+     ({{ total }}) arrive à échéance le {{ due_date }}.</p>
+  {% elif kind == "due_today" %}
+  <p>La facture <strong>{{ number }}</strong> de {{ issuer }} ({{ total }})
+     arrive à échéance <strong>aujourd'hui</strong>.</p>
+  {% else %}
+  <p>Sauf erreur de notre part, la facture <strong>{{ number }}</strong> de {{ issuer }}
+     ({{ total }}) était à régler le {{ due_date }} et n'a pas encore été payée.</p>
+  {% endif %}
+  <p style="margin: 28px 0">
+    <a href="{{ link }}" style="background:#111;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none">
+      Voir et payer la facture
+    </a>
+  </p>
+  <p style="color:#666;font-size:13px">Si vous avez déjà réglé cette facture, merci d'ignorer ce message.</p>
+</div>

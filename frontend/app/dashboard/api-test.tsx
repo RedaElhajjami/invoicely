@@ -27,11 +27,11 @@ export function ApiTest() {
   }
 
   return (
-    <div className="space-y-2 rounded-lg border p-4">
-      <button onClick={callApi} className="rounded-md bg-black px-4 py-2 text-white">
-        Tester l&apos;API /me
+    <div className="sheet space-y-3 p-4">
+      <button onClick={callApi} className="btn btn-secondary btn-sm">
+        Appeler /me
       </button>
-      {result && <pre className="whitespace-pre-wrap text-sm">{result}</pre>}
+      {result && <pre className="text-xs whitespace-pre-wrap text-graphite">{result}</pre>}
     </div>
   );
 }

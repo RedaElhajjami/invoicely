@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from uuid import UUID
 
@@ -13,6 +13,7 @@ bearer = HTTPBearer(auto_error=False)
 
 @lru_cache
 def get_jwks_client() -> jwt.PyJWKClient:
+    # Clés publiques de Supabase, mises en cache : pas de secret à stocker
     return jwt.PyJWKClient(f"{settings.supabase_url}/auth/v1/.well-known/jwks.json")
 
 
@@ -20,6 +21,7 @@ def get_jwks_client() -> jwt.PyJWKClient:
 class CurrentUser:
     id: UUID
     email: str | None
+    token: str = field(repr=False)  # gardé pour appeler Supabase "au nom" de l'utilisateur
 
 
 def get_current_user(
@@ -40,4 +42,4 @@ def get_current_user(
     except jwt.PyJWTError as exc:
         print(f"[auth] JWT refusé : {type(exc).__name__}: {exc}", flush=True)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Token invalide") from None
-    return CurrentUser(id=UUID(payload["sub"]), email=payload.get("email"))
+    return CurrentUser(id=UUID(payload["sub"]), email=payload.get("email"), token=token)

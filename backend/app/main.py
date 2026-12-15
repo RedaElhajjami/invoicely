@@ -1,9 +1,9 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi import Depends
-from app.auth import CurrentUser, get_current_user
 
+from app.auth import CurrentUser, get_current_user
 from app.config import settings
+from app.routers import clients, dashboard, invoices, jobs, public, webhooks
 
 app = FastAPI(title="Invoicely API", version="0.1.0")
 
@@ -16,10 +16,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(clients.router)
+app.include_router(invoices.router)
+app.include_router(public.router)
+app.include_router(webhooks.router)
+app.include_router(jobs.router)
+app.include_router(dashboard.router)
+
 
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
 @app.get("/me")
 def me(user: CurrentUser = Depends(get_current_user)) -> dict[str, str | None]:
     return {"id": str(user.id), "email": user.email}

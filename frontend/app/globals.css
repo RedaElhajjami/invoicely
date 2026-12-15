@@ -1,26 +1,266 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Invoicely : identité visuelle « encre et papier ».
+ * - paper : le bureau (fond de l'app)       - sheet : la feuille (surfaces)
+ * - graphite / pencil : texte fort / texte discret
+ * - rule : les lignes de réglure            - ink : l'encre pétrole (actions, liens)
+ * - highlighter : le surligneur, réservé aux montants à encaisser
+ * - paid / overdue : tampons de statut
+ */
+@theme {
+  --color-paper: #eef1f4;
+  --color-sheet: #ffffff;
+  --color-graphite: #1c2430;
+  --color-pencil: #677180;
+  --color-rule: #dce1e8;
+  --color-ink: #0d5c63;
+  --color-ink-deep: #083f44;
+  --color-ink-wash: #e3eff0;
+  --color-highlighter: #f3e04b;
+  --color-paid: #1e7a4c;
+  --color-paid-wash: #e4f2ea;
+  --color-overdue: #b3261e;
+  --color-overdue-wash: #fbe9e7;
+
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-sheet: 0 1px 1px rgb(28 36 48 / 0.04), 0 2px 4px rgb(28 36 48 / 0.04),
+    0 12px 32px -8px rgb(28 36 48 / 0.12);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-graphite);
+    -webkit-font-smoothing: antialiased;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01";
+  }
+
+  ::selection {
+    background: var(--color-highlighter);
+    color: var(--color-graphite);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Titres de page : gras serré, c'est la voix de l'app */
+  .page-title {
+    font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  /* Une feuille : surface blanche sans ombre, bordée d'une réglure */
+  .sheet {
+    background: var(--color-sheet);
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+  }
+
+  /* Le document (facture) : seule surface « posée » sur le bureau, avec une ombre */
+  .document {
+    background: var(--color-sheet);
+    border-radius: 2px;
+    box-shadow: var(--shadow-sheet);
+  }
+
+  /* Boutons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 120ms, border-color 120ms, color 120ms;
+    cursor: pointer;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-ink-deep);
+  }
+  .btn-secondary {
+    background: var(--color-sheet);
+    border-color: var(--color-rule);
+    color: var(--color-graphite);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--color-pencil);
+  }
+  .btn-quiet {
+    color: var(--color-pencil);
+    padding: 0 0.5rem;
+  }
+  .btn-quiet:hover:not(:disabled) {
+    color: var(--color-graphite);
+  }
+  .btn-danger {
+    background: var(--color-sheet);
+    border-color: var(--color-rule);
+    color: var(--color-overdue);
+  }
+  .btn-danger:hover:not(:disabled) {
+    border-color: var(--color-overdue);
+    background: var(--color-overdue-wash);
+  }
+  .btn-sm {
+    min-height: 2rem;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+  }
+  .btn-lg {
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    font-size: 1rem;
+  }
+
+  /* Champs de formulaire */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-graphite);
+  }
+  .field-hint {
+    font-weight: 400;
+    color: var(--color-pencil);
+  }
+  .input {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    background: var(--color-sheet);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    color: var(--color-graphite);
+    transition: border-color 120ms, box-shadow 120ms;
+  }
+  .input::placeholder {
+    color: #a3abb7;
+  }
+  .input:hover {
+    border-color: #c3cad4;
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px var(--color-ink-wash);
+  }
+
+  /* Tableau façon registre : lignes de réglure, chiffres alignés */
+  .ledger {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .ledger th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-pencil);
+    border-bottom: 1px solid var(--color-graphite);
+  }
+  .ledger td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: middle;
+  }
+  .ledger-flush th:first-child,
+  .ledger-flush td:first-child {
+    padding-left: 0;
+  }
+  .ledger-flush th:last-child,
+  .ledger-flush td:last-child {
+    padding-right: 0;
+  }
+  .ledger tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* Chiffres : style « lining » (les chiffres tabulaires de la police espacent aussi
+     la ponctuation, donc on garde l'approche proportionnelle et on aligne à droite) */
+  .figures {
+    font-variant-numeric: lining-nums;
+  }
+
+  /* Coup de surligneur sous un montant à encaisser */
+  .highlight {
+    background-image: linear-gradient(
+      100deg,
+      transparent 0.2em,
+      var(--color-highlighter) 0.3em,
+      var(--color-highlighter) calc(100% - 0.3em),
+      transparent calc(100% - 0.15em)
+    );
+    background-size: 100% 0.5em;
+    background-position: 0 88%;
+    background-repeat: no-repeat;
+    padding: 0 0.15em;
+  }
+
+  /* Tampon encreur (facture payée) */
+  .stamp {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.4rem 1rem 0.5rem;
+    border: 3px double currentColor;
+    border-radius: 6px;
+    color: var(--color-paid);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    transform: rotate(-9deg);
+    mix-blend-mode: multiply;
+    opacity: 0.9;
+  }
+
+  .error-text {
+    font-size: 0.875rem;
+    color: var(--color-overdue);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp-in {
+    animation: stamp-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3) 700ms both;
+  }
+  @keyframes stamp-in {
+    from {
+      opacity: 0;
+      transform: rotate(-16deg) scale(1.6);
+    }
+    to {
+      opacity: 0.9;
+      transform: rotate(-9deg) scale(1);
+    }
+  }
 }

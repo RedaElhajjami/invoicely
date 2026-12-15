@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { Logo } from "@/components/logo";
+import { SampleInvoice } from "@/components/sample-invoice";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -35,7 +37,7 @@ export default function LoginPage() {
       if (error) {
         setError(error.message);
       } else {
-        setMessage("Compte créé. Vérifie tes emails pour confirmer, puis connecte-toi.");
+        setMessage("Compte créé. Confirmez votre adresse depuis l'email reçu, puis connectez-vous.");
         setMode("login");
       }
     }
@@ -43,58 +45,92 @@ export default function LoginPage() {
     setLoading(false);
   }
 
+  const isLogin = mode === "login";
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm space-y-4 rounded-xl bg-white p-8 shadow"
+    <div className="grid min-h-screen flex-1 lg:grid-cols-[1fr_1.1fr]">
+      <div className="flex flex-col px-6 py-6 sm:px-12">
+        <Logo />
+        <main className="flex flex-1 items-center justify-center py-12">
+          <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-6">
+            <div className="space-y-2">
+              <h1 className="page-title">{isLogin ? "Bon retour" : "Créer un compte"}</h1>
+              <p className="text-pencil">
+                {isLogin
+                  ? "Connectez-vous pour retrouver vos factures."
+                  : "Gratuit. Votre première facture est prête en deux minutes."}
+              </p>
+            </div>
+
+            <label className="field">
+              Email
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="input"
+              />
+            </label>
+
+            <label className="field">
+              Mot de passe
+              <input
+                type="password"
+                required
+                minLength={6}
+                autoComplete={isLogin ? "current-password" : "new-password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="input"
+              />
+              {!isLogin && <span className="field-hint">6 caractères minimum</span>}
+            </label>
+
+            {error && (
+              <p role="alert" className="error-text">
+                {error}
+              </p>
+            )}
+            {message && (
+              <p role="status" className="rounded-md bg-paid-wash px-3 py-2 text-sm text-paid">
+                {message}
+              </p>
+            )}
+
+            <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full">
+              {loading
+                ? isLogin
+                  ? "Connexion…"
+                  : "Création du compte…"
+                : isLogin
+                  ? "Se connecter"
+                  : "Créer mon compte"}
+            </button>
+
+            <p className="text-sm text-pencil">
+              {isLogin ? "Pas encore de compte ? " : "Déjà un compte ? "}
+              <button
+                type="button"
+                onClick={() => setMode(isLogin ? "signup" : "login")}
+                className="font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+              >
+                {isLogin ? "Créer un compte" : "Se connecter"}
+              </button>
+            </p>
+          </form>
+        </main>
+      </div>
+
+      <aside
+        aria-hidden="true"
+        className="hidden items-center justify-center border-l border-rule bg-ink-wash px-12 lg:flex"
       >
-        <h1 className="text-2xl font-bold text-gray-900">
-          {mode === "login" ? "Connexion" : "Créer un compte"}
-        </h1>
-
-        <label className="block">
-          <span className="text-sm text-gray-700">Email</span>
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900"
-          />
-        </label>
-
-        <label className="block">
-          <span className="text-sm text-gray-700">Mot de passe</span>
-          <input
-            type="password"
-            required
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900"
-          />
-        </label>
-
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        {message && <p className="text-sm text-green-700">{message}</p>}
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-md bg-black py-2 font-medium text-white disabled:opacity-50"
-        >
-          {loading ? "…" : mode === "login" ? "Se connecter" : "Créer le compte"}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setMode(mode === "login" ? "signup" : "login")}
-          className="w-full text-sm text-gray-600 underline"
-        >
-          {mode === "login" ? "Pas de compte ? Inscris-toi" : "Déjà un compte ? Connecte-toi"}
-        </button>
-      </form>
-    </main>
+        <div className="w-full max-w-md rotate-[1.5deg]">
+          <SampleInvoice compact />
+        </div>
+      </aside>
+    </div>
   );
 }

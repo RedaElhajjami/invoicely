@@ -1,0 +1,145 @@
+"use client";
+
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+import { InvoiceDocument } from "@/components/invoice-document";
+import { StatusBadge } from "@/components/status-badge";
+import { apiFetch, openProtectedFile } from "@/lib/api";
+import type { Invoice } from "@/lib/types";
+
+export function InvoiceDetail() {
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const [invoice, setInvoice] = useState<Invoice | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiFetch<Invoice>(`/invoices/${id}`)
+      .then(setInvoice)
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+  }, [id]);
+
+  async function cancel() {
+    if (!window.confirm("Annuler cette facture ?")) return;
+    try {
+      setInvoice(await apiFetch<Invoice>(`/invoices/${id}/cancel`, { method: "POST" }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function remove() {
+    if (!window.confirm("Supprimer définitivement ce brouillon ?")) return;
+    try {
+      await apiFetch<void>(`/invoices/${id}`, { method: "DELETE" });
+      router.push("/invoices");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function send() {
+    if (!invoice) return;
+    const to = invoice.client?.email ?? "le client";
+    const again = invoice.status !== "draft";
+    if (!window.confirm(again ? `Renvoyer la facture à ${to} ?` : `Envoyer la facture à ${to} ?`)) {
+      return;
+    }
+    setSending(true);
+    setError(null);
+    try {
+      setInvoice(await apiFetch<Invoice>(`/invoices/${id}/send`, { method: "POST" }));
+      setNotice(`Facture envoyée à ${to}.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function openPdf() {
+    try {
+      await openProtectedFile(`/invoices/${id}/pdf`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function copyPublicLink() {
+    if (!invoice) return;
+    await navigator.clipboard.writeText(`${window.location.origin}/i/${invoice.public_token}`);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  if (error) {
+    return (
+      <p role="alert" className="error-text">
+        {error}
+      </p>
+    );
+  }
+  if (!invoice) return <p className="text-pencil">Chargement de la facture…</p>;
+
+  const isDraft = invoice.status === "draft";
+  const canSend = isDraft || invoice.status === "sent" || invoice.status === "overdue";
+  const canCancel = invoice.status !== "paid" && invoice.status !== "cancelled";
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <Link href="/invoices" className="text-sm font-semibold text-pencil hover:text-graphite">
+          Toutes les factures
+        </Link>
+        <StatusBadge status={invoice.status} />
+        <div className="ml-auto flex flex-wrap gap-2">
+          {canCancel && (
+            <button onClick={cancel} className="btn btn-quiet btn-sm">
+              Annuler la facture
+            </button>
+          )}
+          {isDraft && (
+            <button onClick={remove} className="btn btn-danger btn-sm">
+              Supprimer
+            </button>
+          )}
+          <button onClick={openPdf} className="btn btn-secondary btn-sm">
+            Ouvrir le PDF
+          </button>
+          {!isDraft && (
+            <button onClick={copyPublicLink} className="btn btn-secondary btn-sm" aria-live="polite">
+              {copied ? "Lien copié" : "Copier le lien client"}
+            </button>
+          )}
+          {isDraft && (
+            <Link href={`/invoices/${invoice.id}/edit`} className="btn btn-secondary btn-sm">
+              Modifier le brouillon
+            </Link>
+          )}
+          {canSend && (
+            <button
+              onClick={send}
+              disabled={sending}
+              className={`btn btn-sm ${isDraft ? "btn-primary" : "btn-secondary"}`}
+            >
+              {sending ? "Envoi…" : isDraft ? "Envoyer au client" : "Renvoyer"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {notice && (
+        <p role="status" className="text-sm font-semibold text-paid">
+          {notice}
+        </p>
+      )}
+
+      <InvoiceDocument invoice={invoice} />
+    </div>
+  );
+}
