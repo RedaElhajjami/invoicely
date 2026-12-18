@@ -83,11 +83,6 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-rule">
-        <p className="mx-auto w-full max-w-6xl px-6 py-6 text-sm text-pencil">
-          Projet portfolio construit avec Next.js, FastAPI, Supabase et Stripe.
-        </p>
-      </footer>
     </div>
   );
 }
