@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { RevenueChart } from "@/components/revenue-chart";
 import { StatusBadge } from "@/components/status-badge";
 import { apiFetch } from "@/lib/api";
 import { formatMoney } from "@/lib/money";
@@ -57,6 +58,10 @@ export function DashboardStatsView() {
             />
           </dl>
         </section>
+      ))}
+
+      {(stats.monthly ?? []).map((m) => (
+        <RevenueChart key={m.currency} data={m} />
       ))}
 
       <section className="space-y-3">

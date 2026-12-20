@@ -18,6 +18,12 @@ class Settings(BaseSettings):
     resend_api_key: str = ""
     email_from: str = "Invoicely <onboarding@resend.dev>"
 
+    # Connexion GitHub (OAuth App). Vides = fonctionnalité désactivée, l'app démarre quand même.
+    github_client_id: str = ""
+    github_client_secret: str = ""
+    # Clé Fernet qui chiffre les tokens GitHub en base (et signe le "state" OAuth)
+    github_token_key: str = ""
+
     # Protège POST /jobs/reminders (appelé par la tâche planifiée)
     jobs_secret: str = ""
 

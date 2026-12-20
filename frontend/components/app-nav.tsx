@@ -7,6 +7,7 @@ const LINKS = [
   { key: "dashboard", href: "/dashboard", label: "Tableau de bord" },
   { key: "invoices", href: "/invoices", label: "Factures" },
   { key: "clients", href: "/clients", label: "Clients" },
+  { key: "settings", href: "/settings", label: "Réglages" },
 ] as const;
 
 export type NavSection = (typeof LINKS)[number]["key"];

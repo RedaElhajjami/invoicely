@@ -16,21 +16,22 @@ function formatDate(iso: string): string {
 
 export function InvoicesList() {
   const [status, setStatus] = useState<InvoiceStatus | "">("");
-  const [invoices, setInvoices] = useState<InvoiceSummary[] | null>(null);
+  const [all, setAll] = useState<InvoiceSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // On charge toutes les factures une fois : le filtre et les totaux se calculent ici
   useEffect(() => {
-    const query = status ? `?status=${status}` : "";
-    apiFetch<InvoiceSummary[]>(`/invoices${query}`)
-      .then((data) => {
-        setInvoices(data);
-        setError(null);
-      })
+    apiFetch<InvoiceSummary[]>("/invoices")
+      .then(setAll)
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
-  }, [status]);
+  }, []);
+
+  const invoices = all && (status ? all.filter((inv) => inv.status === status) : all);
 
   return (
     <div className="space-y-5">
+      {all && all.length > 0 && <InvoiceTotals invoices={all} />}
+
       <div role="group" aria-label="Filtrer par statut" className="flex flex-wrap gap-1.5">
         {FILTERS.map((f) => {
           const active = status === f;
@@ -118,5 +119,45 @@ export function InvoicesList() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Total payé et reste à encaisser sur toutes les factures, par devise (jamais additionnées). */
+function InvoiceTotals({ invoices }: { invoices: InvoiceSummary[] }) {
+  const byCurrency = new Map<string, { paid: number; due: number; paidCount: number }>();
+  for (const inv of invoices) {
+    const t = byCurrency.get(inv.currency) ?? { paid: 0, due: 0, paidCount: 0 };
+    if (inv.status === "paid") {
+      t.paid += inv.total;
+      t.paidCount += 1;
+    } else if (inv.status === "sent" || inv.status === "overdue") {
+      t.due += inv.total;
+    }
+    byCurrency.set(inv.currency, t);
+  }
+
+  return (
+    <dl className="grid gap-px overflow-hidden rounded border border-rule bg-rule sm:grid-cols-2">
+      {[...byCurrency.entries()].map(([currency, t]) => (
+        <div key={currency} className="contents">
+          <div className="bg-sheet p-5">
+            <dt className="text-sm text-pencil">Total payé{byCurrency.size > 1 ? ` (${currency})` : ""}</dt>
+            <dd className="figures mt-1 text-2xl font-extrabold tracking-tight text-paid">
+              {formatMoney(t.paid, currency)}
+            </dd>
+            <dd className="mt-1 text-xs text-pencil">
+              {t.paidCount} facture{t.paidCount > 1 ? "s" : ""} payée{t.paidCount > 1 ? "s" : ""}
+            </dd>
+          </div>
+          <div className="bg-sheet p-5">
+            <dt className="text-sm text-pencil">Reste à encaisser{byCurrency.size > 1 ? ` (${currency})` : ""}</dt>
+            <dd className="figures mt-1 text-2xl font-extrabold tracking-tight">
+              {t.due > 0 ? <span className="highlight">{formatMoney(t.due, currency)}</span> : formatMoney(0, currency)}
+            </dd>
+            <dd className="mt-1 text-xs text-pencil">factures envoyées et en retard</dd>
+          </div>
+        </div>
+      ))}
+    </dl>
   );
 }

@@ -183,3 +183,21 @@ def test_cannot_send_cancelled_invoice(mail_api: TestClient, sender) -> None:
     mail_api.post(f"/invoices/{created['id']}/cancel")
     assert mail_api.post(f"/invoices/{created['id']}/send").status_code == 409
     assert sender.sent == []
+
+
+def test_resend_error_message_is_kept(monkeypatch) -> None:
+    import httpx
+    import pytest
+
+    from app.services.emails import Email, EmailError, EmailSender
+
+    def fake_post(*args, **kwargs):
+        return httpx.Response(
+            403, json={"message": "You can only send testing emails to your own email address"}
+        )
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    with pytest.raises(EmailError, match="own email address"):
+        EmailSender("re_test", "Invoicely <onboarding@resend.dev>").send(
+            Email(to="client@test.dev", subject="s", html="<p>x</p>")
+        )

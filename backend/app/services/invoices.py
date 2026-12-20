@@ -14,7 +14,7 @@ from app.services.money import compute_totals, line_amount
 Row = dict[str, Any]
 
 SUMMARY_COLUMNS = (
-    "id, number, status, issue_date, due_date, currency, total, created_at, "
+    "id, number, status, issue_date, due_date, currency, total, paid_at, created_at, "
     "client:clients(id, name, email)"
 )
 DETAIL_COLUMNS = "*, client:clients(id, name, email, company, address), items:invoice_items(*)"

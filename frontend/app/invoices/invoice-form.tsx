@@ -14,6 +14,8 @@ import {
 } from "@/lib/money";
 import type { Client, Invoice, InvoiceInput } from "@/lib/types";
 
+import { GitHubImport, type ImportedRow } from "./github-import";
+
 type ItemRow = { description: string; quantity: string; unitPrice: string };
 
 const EMPTY_ROW: ItemRow = { description: "", quantity: "1", unitPrice: "" };
@@ -44,6 +46,7 @@ export function InvoiceForm({ initial }: { initial?: Invoice }) {
   );
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showImport, setShowImport] = useState(false);
 
   useEffect(() => {
     apiFetch<Client[]>("/clients")
@@ -60,6 +63,15 @@ export function InvoiceForm({ initial }: { initial?: Invoice }) {
   const taxRate = parseMoney(taxPercent) ?? 0; // "20" -> 2000 points de base
   const discountCents = parseMoney(discount) ?? 0;
   const totals = computeTotals(amounts, taxRate, discountCents);
+
+  function addImportedRows(imported: ImportedRow[]) {
+    // Les lignes vides (ex. la première ligne par défaut) sont remplacées
+    setRows((current) => [
+      ...current.filter((r) => r.description.trim() || r.unitPrice.trim()),
+      ...imported.map((r) => ({ ...r, quantity: r.quantity.replace(".", ",") })),
+    ]);
+    setShowImport(false);
+  }
 
   function updateRow(index: number, patch: Partial<ItemRow>) {
     setRows((current) => current.map((r, i) => (i === index ? { ...r, ...patch } : r)));
@@ -213,14 +225,32 @@ export function InvoiceForm({ initial }: { initial?: Invoice }) {
               </div>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={() => setRows((r) => [...r, { ...EMPTY_ROW }])}
-            className="btn btn-secondary btn-sm mt-3"
-          >
-            Ajouter une ligne
-          </button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setRows((r) => [...r, { ...EMPTY_ROW }])}
+              className="btn btn-secondary btn-sm"
+            >
+              Ajouter une ligne
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowImport((v) => !v)}
+              aria-expanded={showImport}
+              className="btn btn-quiet btn-sm"
+            >
+              Importer depuis GitHub
+            </button>
+          </div>
         </section>
+
+        {showImport && (
+          <GitHubImport
+            currency={currency}
+            onAdd={addImportedRows}
+            onClose={() => setShowImport(false)}
+          />
+        )}
       </div>
 
       <aside className="sheet space-y-5 p-6 lg:sticky lg:top-6">

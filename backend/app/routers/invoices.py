@@ -10,7 +10,12 @@ from app.schemas.invoice import (
     InvoiceSummary,
     InvoiceUpdate,
 )
-from app.services.emails import EmailSender, build_invoice_email, get_email_sender
+from app.services.emails import (
+    EmailError,
+    EmailSender,
+    build_invoice_email,
+    get_email_sender,
+)
 from app.services.invoices import (
     InvoiceRepository,
     UnknownClientError,
@@ -101,6 +106,10 @@ def send_invoice(
         raise HTTPException(status.HTTP_409_CONFLICT, "Cette facture ne peut pas être envoyée")
     try:
         sender.send(build_invoice_email(invoice, repo.get_profile(user.id)))
+    except EmailError as exc:
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY, f"L'envoi de l'email a échoué (Resend : {exc})"
+        ) from None
     except Exception:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "L'envoi de l'email a échoué") from None
     if invoice["status"] == InvoiceStatus.draft:

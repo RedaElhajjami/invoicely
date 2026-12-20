@@ -16,6 +16,7 @@ Application SaaS de facturation pour freelancers : créez vos factures, envoyez-
 - **Paiement en ligne** : Stripe Checkout + webhook qui marque la facture payée.
 - **Relances automatiques** : 3 jours avant l'échéance, le jour même, puis tous les 7 jours de retard (3 au maximum).
 - **Tableau de bord** : facturé, encaissé, en attente, en retard (par devise) et dernières factures.
+- **Suivi du temps relié à GitHub** : le freelancer connecte son compte GitHub (OAuth), choisit un dépôt et une semaine, et Invoicely propose des lignes de facture toutes prêtes à partir de ses commits et pull requests (« Fix bug paiement (#7), 2 h »), qu'il ajuste avant de les ajouter.
 
 ## Stack
 
@@ -55,6 +56,8 @@ flowchart LR
 - **Numérotation sans doublon** : fonction Postgres `next_invoice_number()` avec un compteur par freelancer et par année (upsert atomique).
 - **Token public non devinable** : 24 octets aléatoires (48 caractères hexadécimaux), et un brouillon n'est jamais public.
 - **PDF sûr** : WeasyPrint ne peut charger que des images du Storage Supabase (pas d'accès au réseau interne).
+- **Estimation du temps depuis GitHub** : commits triés par date ; deux commits à moins de 2 h d'écart font partie de la même session (l'écart est compté), le premier commit d'une session compte 30 min. Les commits d'une PR donnent une ligne (titre de la PR), les autres sont regroupés par jour. Arrondi au quart d'heure. Les commits « squash » d'une PR déjà comptée et les commits de fusion sont ignorés.
+- **Token GitHub chiffré** (Fernet) en base, jamais renvoyé au front ; le paramètre `state` d'OAuth est signé, lié à l'utilisateur et valable 10 min (protection CSRF).
 - **Aucune clé dans le code** : tout passe par des variables d'environnement (`.env.example`).
 
 ## Lancer le projet en local
@@ -89,6 +92,8 @@ Sans `RESEND_API_KEY`, les emails sont affichés dans les logs au lieu d'être e
 | `RESEND_API_KEY` / `EMAIL_FROM` | envoi des emails |
 | `FRONTEND_URL` | URL du front (CORS et liens dans les emails) |
 | `JOBS_SECRET` | protège `POST /jobs/reminders` |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | OAuth App GitHub (callback : `<FRONTEND_URL>/settings/github/callback`) |
+| `GITHUB_TOKEN_KEY` | clé Fernet qui chiffre les tokens GitHub en base |
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` / `NEXT_PUBLIC_API_URL` | front |
 
 ## Tests
