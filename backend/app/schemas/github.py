@@ -48,3 +48,10 @@ class TimeSuggestions(BaseModel):
     hourly_rate: int = Field(description="Taux horaire du profil, en centimes")
     total_hours: Decimal
     items: list[TimeSuggestion]
+
+
+class GitHubIssue(BaseModel):
+    number: int
+    title: str
+    html_url: str
+    updated_at: datetime | None = None

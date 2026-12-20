@@ -143,3 +143,59 @@ export type TimeSuggestions = {
   total_hours: string;
   items: TimeSuggestion[];
 };
+
+// ---------- Surveillance des sites ----------
+
+export type MonitorStatus = "unknown" | "up" | "down";
+
+export type MonitorCheck = {
+  checked_at: string;
+  is_up: boolean;
+  status_code: number | null;
+  response_ms: number | null;
+  error: string | null;
+};
+
+export type Monitor = {
+  id: string;
+  name: string;
+  url: string;
+  client: { id: string; name: string } | null;
+  is_active: boolean;
+  status: MonitorStatus;
+  last_checked_at: string | null;
+  last_status_code: number | null;
+  last_response_ms: number | null;
+  last_error: string | null;
+  status_changed_at: string | null;
+  created_at: string;
+  recent_checks: MonitorCheck[]; // la plus récente en premier
+  uptime_percent: number | null;
+};
+
+export type MonitorInput = { name: string; url: string; client_id: string | null };
+
+// ---------- Projets (Kanban) ----------
+
+export type TaskStatus = "todo" | "in_progress" | "done";
+
+export type Task = {
+  id: string;
+  client_id: string;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  position: number;
+  github_issue_url: string | null;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type TaskInput = {
+  title: string;
+  description: string | null;
+  github_issue_url: string | null;
+};
+
+export type GitHubIssue = { number: number; title: string; html_url: string; updated_at: string | null };

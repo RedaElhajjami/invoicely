@@ -3,7 +3,18 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.auth import CurrentUser, get_current_user
 from app.config import settings
-from app.routers import clients, dashboard, github, invoices, jobs, profile, public, webhooks
+from app.routers import (
+    clients,
+    dashboard,
+    github,
+    invoices,
+    jobs,
+    monitors,
+    profile,
+    public,
+    tasks,
+    webhooks,
+)
 
 app = FastAPI(title="Invoicely API", version="0.1.0")
 
@@ -24,6 +35,8 @@ app.include_router(jobs.router)
 app.include_router(dashboard.router)
 app.include_router(profile.router)
 app.include_router(github.router)
+app.include_router(monitors.router)
+app.include_router(tasks.router)
 
 
 @app.get("/health")

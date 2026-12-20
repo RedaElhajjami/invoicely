@@ -80,6 +80,17 @@ class FakeGitHubApi:
         self._check(token)
         return [{"full_name": "reda/app", "private": True, "pushed_at": "2026-12-18T10:00:00Z"}]
 
+    def list_open_issues(self, token: str, repo: str) -> list[dict[str, Any]]:
+        self._check(token)
+        return [
+            {
+                "number": 7,
+                "title": "Le menu mobile ne s'ouvre pas",
+                "html_url": f"https://github.com/{repo}/issues/7",
+                "updated_at": "2026-12-19T10:00:00Z",
+            }
+        ]
+
     def list_recent_pulls(self, token: str, repo: str) -> list[dict[str, Any]]:
         self._check(token)
         return self.pulls
@@ -237,6 +248,15 @@ def test_repos_requires_connection(gh: TestClient) -> None:
 def test_repos_list(gh: TestClient) -> None:
     connect(gh)
     assert gh.get("/github/repos").json()[0]["full_name"] == "reda/app"
+
+
+def test_issues_list(gh: TestClient) -> None:
+    assert gh.get("/github/issues", params={"repo": "reda/app"}).status_code == 409
+    connect(gh)
+    issues = gh.get("/github/issues", params={"repo": "reda/app"}).json()
+    assert issues[0]["number"] == 7
+    assert issues[0]["html_url"] == "https://github.com/reda/app/issues/7"
+    assert gh.get("/github/issues", params={"repo": "pas un dépôt"}).status_code == 400
 
 
 def test_revoked_token_forgets_connection(

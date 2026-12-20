@@ -7,6 +7,7 @@ import { GitHubMark } from "@/app/settings/github-connection";
 import { apiFetch } from "@/lib/api";
 import { centsToInput, formatMoney, lineAmount, parseMoney, parseQuantity } from "@/lib/money";
 import type { GitHubRepo, GitHubStatus, TimeSuggestions } from "@/lib/types";
+import { SkeletonLines } from "@/components/skeleton";
 
 /** Une ligne prête à être ajoutée au formulaire de facture (mêmes champs texte). */
 export type ImportedRow = { description: string; quantity: string; unitPrice: string };
@@ -159,7 +160,7 @@ export function GitHubImport({
         </button>
       </div>
 
-      {status === null && !error && <p className="text-sm text-pencil">Chargement…</p>}
+      {status === null && !error && <SkeletonLines label="Chargement de GitHub" count={2} />}
 
       {status && !status.connected && (
         <p className="text-sm text-pencil">

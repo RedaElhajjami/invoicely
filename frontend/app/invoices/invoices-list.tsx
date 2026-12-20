@@ -7,6 +7,7 @@ import { STATUS_LABELS, StatusBadge } from "@/components/status-badge";
 import { apiFetch } from "@/lib/api";
 import { formatMoney } from "@/lib/money";
 import type { InvoiceStatus, InvoiceSummary } from "@/lib/types";
+import { SkeletonTable } from "@/components/skeleton";
 
 const FILTERS: (InvoiceStatus | "")[] = ["", "draft", "sent", "overdue", "paid", "cancelled"];
 
@@ -59,7 +60,7 @@ export function InvoicesList() {
       )}
 
       {invoices === null ? (
-        <p className="text-pencil">Chargement des factures…</p>
+        <SkeletonTable label="Chargement des factures" columns={4} />
       ) : invoices.length === 0 ? (
         <div className="sheet border-dashed p-12 text-center">
           <p className="font-semibold">

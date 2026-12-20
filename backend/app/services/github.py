@@ -190,6 +190,15 @@ class GitHubApi:
     def list_pull_commits(self, token: str, repo: str, number: int) -> list[Row]:
         return self._get(token, f"/repos/{repo}/pulls/{number}/commits", {"per_page": 100})
 
+    def list_open_issues(self, token: str, repo: str) -> list[Row]:
+        """Issues ouvertes (sans les PR, que GitHub renvoie aussi sur cette route)."""
+        issues = self._get(
+            token,
+            f"/repos/{repo}/issues",
+            {"state": "open", "sort": "updated", "direction": "desc", "per_page": 50},
+        )
+        return [i for i in issues if "pull_request" not in i]
+
 
 def get_github_api() -> GitHubApi:
     return GitHubApi()

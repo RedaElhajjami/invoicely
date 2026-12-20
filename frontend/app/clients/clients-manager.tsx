@@ -6,6 +6,7 @@ import { apiFetch } from "@/lib/api";
 import type { Client, ClientInput } from "@/lib/types";
 
 import { ClientForm } from "./client-form";
+import { SkeletonTable } from "@/components/skeleton";
 
 export function ClientsManager() {
   const [clients, setClients] = useState<Client[]>([]);
@@ -59,7 +60,7 @@ export function ClientsManager() {
           </p>
         )}
         {loading ? (
-          <p className="text-pencil">Chargement des clients…</p>
+          <SkeletonTable label="Chargement des clients" />
         ) : clients.length === 0 ? (
           <div className="sheet border-dashed p-10 text-center">
             <p className="font-semibold">Aucun client pour l&apos;instant</p>

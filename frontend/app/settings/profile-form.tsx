@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
+import { SkeletonForm } from "@/components/skeleton";
 import { apiFetch } from "@/lib/api";
 import { centsToInput, parseMoney } from "@/lib/money";
 import type { Profile, ProfileInput } from "@/lib/types";
@@ -58,6 +59,8 @@ export function ProfileForm() {
       setSaving(false);
     }
   }
+
+  if (profile === null && !error) return <SkeletonForm label="Chargement du profil" />;
 
   return (
     <form onSubmit={handleSubmit} aria-labelledby="profile-title" className="sheet space-y-5 p-6">

@@ -9,6 +9,7 @@ import { apiFetch } from "@/lib/api";
 import type { Invoice } from "@/lib/types";
 
 import { InvoiceForm } from "../../invoice-form";
+import { SkeletonForm } from "@/components/skeleton";
 
 export function EditInvoice() {
   const { id } = useParams<{ id: string }>();
@@ -28,7 +29,7 @@ export function EditInvoice() {
       </p>
     );
   }
-  if (!invoice) return <p className="text-pencil">Chargement de la facture…</p>;
+  if (!invoice) return <SkeletonForm label="Chargement de la facture" />;
   if (invoice.status !== "draft") {
     return (
       <div className="sheet max-w-lg p-6">

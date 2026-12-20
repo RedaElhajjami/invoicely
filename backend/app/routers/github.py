@@ -11,6 +11,7 @@ from app.auth import CurrentUser, get_current_user
 from app.config import settings
 from app.schemas.github import (
     AuthorizeUrl,
+    GitHubIssue,
     GitHubRepo,
     GitHubStatus,
     OAuthCallback,
@@ -164,6 +165,24 @@ def github_repos(
     token, _ = _user_token(user, repo, crypto)
     try:
         return api.list_repos(token)
+    except GitHubError as exc:
+        raise _github_failure(exc, user, repo) from None
+
+
+@router.get("/issues", response_model=list[GitHubIssue])
+def github_issues(
+    repo_name: str = Query(alias="repo", description="propriétaire/dépôt"),
+    user: CurrentUser = Depends(get_current_user),
+    crypto: TokenCrypto = Depends(get_crypto),
+    repo: GitHubConnectionRepository = Depends(get_github_repo),
+    api: GitHubApi = Depends(get_github_api),
+):
+    """Issues ouvertes d'un dépôt, pour les ajouter au tableau Kanban d'un client."""
+    if not REPO_PATTERN.match(repo_name):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Dépôt invalide (propriétaire/dépôt)")
+    token, _ = _user_token(user, repo, crypto)
+    try:
+        return api.list_open_issues(token, repo_name)
     except GitHubError as exc:
         raise _github_failure(exc, user, repo) from None
 

@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { apiFetch } from "@/lib/api";
 import { formatMoney } from "@/lib/money";
 import type { DashboardStats } from "@/lib/types";
+import { SkeletonStats } from "@/components/skeleton";
 
 export function DashboardStatsView() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -26,7 +27,7 @@ export function DashboardStatsView() {
       </p>
     );
   }
-  if (!stats) return <p className="text-pencil">Chargement des chiffres…</p>;
+  if (!stats) return <SkeletonStats />;
 
   const totals = stats.totals.length
     ? stats.totals

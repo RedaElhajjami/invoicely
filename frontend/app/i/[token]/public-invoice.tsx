@@ -8,6 +8,7 @@ import { Logo } from "@/components/logo";
 import type { PublicInvoice } from "@/lib/types";
 
 import { PayButton } from "./pay-button";
+import { SkeletonDocument } from "@/components/skeleton";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
@@ -36,7 +37,7 @@ export function PublicInvoiceView() {
       </div>
     );
   }
-  if (!invoice) return <p className="text-center text-pencil">Chargement de la facture…</p>;
+  if (!invoice) return <SkeletonDocument />;
 
   return (
     <div className="space-y-8">

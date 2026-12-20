@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { apiFetch } from "@/lib/api";
 import type { GitHubStatus } from "@/lib/types";
+import { SkeletonLines } from "@/components/skeleton";
 
 /** Carte « GitHub » : connecter ou déconnecter son compte GitHub (OAuth). */
 export function GitHubConnection() {
@@ -55,7 +56,7 @@ export function GitHubConnection() {
         temps passé. Rien n&apos;est jamais modifié sur GitHub.
       </p>
 
-      {status === null && !error && <p className="text-sm text-pencil">Chargement…</p>}
+      {status === null && !error && <SkeletonLines label="Chargement de GitHub" count={2} />}
 
       {status && !status.configured && (
         <p className="text-sm text-pencil">

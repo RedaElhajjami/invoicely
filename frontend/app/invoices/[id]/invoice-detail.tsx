@@ -8,6 +8,7 @@ import { InvoiceDocument } from "@/components/invoice-document";
 import { StatusBadge } from "@/components/status-badge";
 import { apiFetch, openProtectedFile } from "@/lib/api";
 import type { Invoice } from "@/lib/types";
+import { SkeletonDocument } from "@/components/skeleton";
 
 export function InvoiceDetail() {
   const { id } = useParams<{ id: string }>();
@@ -84,7 +85,7 @@ export function InvoiceDetail() {
       </p>
     );
   }
-  if (!invoice) return <p className="text-pencil">Chargement de la facture…</p>;
+  if (!invoice) return <SkeletonDocument />;
 
   const isDraft = invoice.status === "draft";
   const canSend = isDraft || invoice.status === "sent" || invoice.status === "overdue";
