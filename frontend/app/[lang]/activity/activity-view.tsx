@@ -20,7 +20,7 @@ import type { ActivityPull, ActivityReport, RepoActivity } from "@/lib/types";
 import { GitHubNotice } from "./github-notice";
 
 const PERIOD_KEY = "invoicely:activity:period";
-const COMMITS_SHOWN = 8; // par projet, avant « Voir les autres »
+const COMMITS_SHOWN = 3; // par projet, avant « Voir les autres »
 
 export function ActivityView() {
   const t = useT();
