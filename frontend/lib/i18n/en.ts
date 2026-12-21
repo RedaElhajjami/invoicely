@@ -649,6 +649,7 @@ export const en: Dictionary = {
       "The latest deployment of each project on Vercel and Render. If a build fails, you get an email.",
     filterAll: "All",
     filterLabel: "Filter by service",
+    connectedAccounts: "Connected accounts",
     refresh: "Refresh",
     loading: "Loading deployments",
     allGood: "Everything is live.",

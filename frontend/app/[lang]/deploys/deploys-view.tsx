@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { ExternalIcon, RefreshIcon } from "@/components/icons";
+import { ExternalIcon, LogoutIcon, RefreshIcon } from "@/components/icons";
 import { Skeleton } from "@/components/skeleton";
 import { apiFetch } from "@/lib/api";
 import { useFormat, useT } from "@/lib/i18n/provider";
@@ -145,17 +145,20 @@ function ConnectedBar({ providers, onChange }: { providers: DeployProviderState[
   }
 
   return (
-    <div className="sheet flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5 text-sm">
+    <div className="sheet flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3 text-sm">
+      <span className="font-semibold">{t.deploys.connectedAccounts}</span>
       {providers.map((p) => (
-        <p key={p.provider} className="flex min-w-0 items-center gap-2">
+        <p key={p.provider} className="flex min-w-0 items-center gap-2 sm:border-l sm:border-rule sm:pl-5">
           <ProviderBadge provider={p.provider} />
           <span className="truncate text-pencil">{p.account}</span>
           <button
             type="button"
             onClick={() => void disconnect(p.provider)}
             disabled={busy !== null}
-            className="text-xs font-semibold text-pencil underline-offset-2 hover:text-overdue hover:underline"
+            aria-label={`${t.deploys.disconnect} ${t.deploys.providers[p.provider].name}`}
+            className="btn btn-secondary btn-sm hover:border-overdue hover:text-overdue"
           >
+            <LogoutIcon size={14} />
             {t.deploys.disconnect}
           </button>
         </p>

@@ -655,6 +655,7 @@ export const fr = {
       "Le dernier déploiement de chaque projet sur Vercel et Render. Si un build échoue, vous recevez un email.",
     filterAll: "Tous",
     filterLabel: "Filtrer par service",
+    connectedAccounts: "Comptes connectés",
     refresh: "Actualiser",
     loading: "Chargement des déploiements",
     allGood: "Tout est en ligne.",
