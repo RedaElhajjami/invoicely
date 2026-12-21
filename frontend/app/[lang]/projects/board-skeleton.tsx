@@ -28,9 +28,10 @@ export function BoardSkeleton({ columnsOnly = false }: { columnsOnly?: boolean }
     <div role="status" aria-live="polite" className="space-y-6">
       <span className="sr-only">{t.projects.loading}</span>
       {!columnsOnly && (
-        <div className="w-full max-w-xs space-y-2">
-          <Skeleton className="h-3 w-12" />
-          <Skeleton className="h-10 w-full" />
+        <div className="flex gap-2">
+          {[36, 28, 32].map((w) => (
+            <Skeleton key={w} className="h-9 rounded-full" style={{ width: `${w * 4}px` }} />
+          ))}
         </div>
       )}
       {columns}

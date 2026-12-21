@@ -250,6 +250,8 @@ export const fr = {
     viewInvoice: "Voir la facture",
     loadingInvoice: "Chargement de la facture",
     loadingForm: "Chargement du formulaire",
+    fromTasks: (n: number) =>
+      `${n} ${plural(n, "ligne reprise", "lignes reprises")} des tâches terminées : indiquez le prix de chacune.`,
   },
   invoiceDetail: {
     back: "Toutes les factures",
@@ -414,6 +416,15 @@ export const fr = {
     newTask: "Nouvelle tâche",
     issue: "Issue GitHub",
     issuePlaceholder: "https://github.com/moi/projet/issues/12",
+    clientsLabel: "Choisir le client du tableau",
+    percentDone: (p: number) => `${p} % fait`,
+    invoiceDone: (n: number) => `Facturer ${n} ${plural(n, "tâche terminée", "tâches terminées")}`,
+    invoiceDoneHint: "Crée un brouillon de facture avec une ligne par tâche terminée.",
+    completedOn: (date: string) => `Terminée le ${date}`,
+    issuesHint: "Ajoutez une issue ouverte comme tâche « À faire ».",
+    pickRepo: "Choisissez un dépôt pour voir ses issues ouvertes.",
+    showIssues: "Afficher les issues",
+    hideIssues: "Masquer",
   },
   skeleton: {
     figures: "Chargement des chiffres",
