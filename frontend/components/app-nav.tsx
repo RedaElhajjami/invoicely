@@ -11,9 +11,12 @@ import {
   InvoiceIcon,
   PulseIcon,
   PullRequestIcon,
+  SearchIcon,
   SettingsIcon,
   SidebarIcon,
+  ToolsIcon,
 } from "@/components/icons";
+import { CommandPalette, openPalette } from "@/components/command-palette";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
@@ -32,6 +35,7 @@ export type NavSection =
   | "reviews"
   | "projects"
   | "sites"
+  | "tools"
   | "settings";
 
 // Deux groupes : l'argent (factures, clients, réservé aux freelances), puis le suivi du travail
@@ -45,6 +49,7 @@ const WORK: NavLink[] = [
   { key: "reviews", href: "/reviews", Icon: PullRequestIcon },
   { key: "projects", href: "/projects", Icon: BoardIcon },
   { key: "sites", href: "/sites", Icon: GlobeIcon },
+  { key: "tools", href: "/tools", Icon: ToolsIcon },
   { key: "settings", href: "/settings", Icon: SettingsIcon },
 ];
 
@@ -109,6 +114,21 @@ export function AppNav({ current }: { current?: NavSection }) {
         <div className="lg:hidden">
           <LanguageSwitcher tone="dark" />
         </div>
+      </div>
+
+      <CommandPalette />
+      {/* Recherche rapide : pages et outils (Ctrl+K) */}
+      <div className="hidden px-3 pb-3 lg:block">
+        <button
+          type="button"
+          onClick={openPalette}
+          title={`${t.palette.open} (Ctrl+K)`}
+          className="nav-link flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-2 text-sm text-night-muted transition-colors hover:border-white/20 hover:text-white"
+        >
+          <SearchIcon size={16} />
+          <span className="nav-label flex-1 text-left">{t.palette.open}</span>
+          <kbd className="nav-collapse-hide rounded bg-white/8 px-1.5 font-mono text-[0.6875rem]">Ctrl K</kbd>
+        </button>
       </div>
 
       <nav aria-label={t.nav.menu} className="lg:flex-1 lg:px-3">
