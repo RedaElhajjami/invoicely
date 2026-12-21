@@ -647,6 +647,8 @@ export const en: Dictionary = {
     title: "Deployments",
     description:
       "The latest deployment of each project on Vercel and Render. If a build fails, you get an email.",
+    filterAll: "All",
+    filterLabel: "Filter by service",
     refresh: "Refresh",
     loading: "Loading deployments",
     allGood: "Everything is live.",

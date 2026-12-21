@@ -6,11 +6,19 @@ import { ExternalIcon, RefreshIcon } from "@/components/icons";
 import { Skeleton } from "@/components/skeleton";
 import { apiFetch } from "@/lib/api";
 import { useFormat, useT } from "@/lib/i18n/provider";
-import type { Deploy, DeployStatus, DeploysReport } from "@/lib/types";
+import type { Deploy, DeployProvider, DeployProviderState, DeployStatus, DeploysReport } from "@/lib/types";
 
 import { DeployConnections } from "../settings/deploy-connections";
 
 /** Couleur de chaque statut : la bande à gauche de la ligne et la pastille. */
+/** Chaque service a sa couleur, pour le reconnaître d'un coup d'œil dans la liste. */
+export const PROVIDER_TONE: Record<DeployProvider, string> = {
+  vercel: "bg-graphite text-white",
+  render: "bg-[#ece6ff] text-[#5b2fd6]",
+};
+
+type Filter = "all" | DeployProvider;
+
 const TONE: Record<DeployStatus, { bar: string; chip: string }> = {
   failed: { bar: "bg-overdue", chip: "bg-overdue-wash text-overdue" },
   building: { bar: "bg-ink", chip: "bg-ink-wash text-ink" },
@@ -23,6 +31,7 @@ export function DeploysView() {
   const [report, setReport] = useState<DeploysReport | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<Filter>("all");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -42,6 +51,55 @@ export function DeploysView() {
   }, [load]);
 
   const anyConnected = report?.providers.some((p) => p.connected) ?? false;
+  const allConnected = report?.providers.every((p) => p.connected) ?? false;
+  const deploys = (report?.deploys ?? []).filter((d) => filter === "all" || d.provider === filter);
+
+  const list = report && anyConnected && (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <Summary deploys={deploys} />
+        <button type="button" onClick={() => void load()} disabled={loading} className="btn btn-quiet btn-sm">
+          <RefreshIcon size={14} />
+          {t.deploys.refresh}
+        </button>
+      </div>
+
+      <ProviderFilter report={report} value={filter} onChange={setFilter} />
+
+      {report.providers
+        .filter((p) => p.connected && p.error)
+        .map((p) => (
+          <p key={p.provider} role="status" className="text-sm text-overdue">
+            {t.deploys.serviceError(t.deploys.providers[p.provider].name)}
+          </p>
+        ))}
+
+      {deploys.length === 0 ? (
+        <p className="sheet px-6 py-10 text-center text-pencil">{t.deploys.empty}</p>
+      ) : (
+        <ol className={`sheet overflow-hidden ${loading ? "opacity-50" : ""}`}>
+          {deploys.map((deploy) => (
+            <DeployRow key={`${deploy.provider}-${deploy.id}`} deploy={deploy} />
+          ))}
+        </ol>
+      )}
+    </>
+  );
+
+  // Tout est connecté : les comptes passent dans une petite barre en haut, la liste prend toute la largeur
+  if (report && allConnected) {
+    return (
+      <div className="space-y-6">
+        <ConnectedBar providers={report.providers} onChange={() => void load()} />
+        {error && (
+          <p role="alert" className="error-text">
+            {error}
+          </p>
+        )}
+        {list}
+      </div>
+    );
+  }
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
@@ -51,47 +109,11 @@ export function DeploysView() {
             {error}
           </p>
         )}
-
         {!report && loading && <ListSkeleton label={t.deploys.loading} />}
-
         {report && !anyConnected && (
           <p className="sheet px-6 py-10 text-center text-pencil">{t.deploys.connectFirst}</p>
         )}
-
-        {report && anyConnected && (
-          <>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <Summary deploys={report.deploys} />
-              <button
-                type="button"
-                onClick={() => void load()}
-                disabled={loading}
-                className="btn btn-quiet btn-sm"
-              >
-                <RefreshIcon size={14} />
-                {t.deploys.refresh}
-              </button>
-            </div>
-
-            {report.providers
-              .filter((p) => p.connected && p.error)
-              .map((p) => (
-                <p key={p.provider} role="status" className="text-sm text-overdue">
-                  {t.deploys.serviceError(t.deploys.providers[p.provider].name)}
-                </p>
-              ))}
-
-            {report.deploys.length === 0 ? (
-              <p className="sheet px-6 py-10 text-center text-pencil">{t.deploys.empty}</p>
-            ) : (
-              <ol className={`sheet overflow-hidden ${loading ? "opacity-50" : ""}`}>
-                {report.deploys.map((deploy) => (
-                  <DeployRow key={`${deploy.provider}-${deploy.id}`} deploy={deploy} />
-                ))}
-              </ol>
-            )}
-          </>
-        )}
+        {list}
       </div>
 
       <DeployConnections
@@ -100,6 +122,103 @@ export function DeploysView() {
         onChange={() => void load()}
       />
     </div>
+  );
+}
+
+/** Les comptes connectés, en une ligne : nom du service, compte, et de quoi le déconnecter. */
+function ConnectedBar({ providers, onChange }: { providers: DeployProviderState[]; onChange: () => void }) {
+  const t = useT();
+  const [busy, setBusy] = useState<DeployProvider | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function disconnect(provider: DeployProvider) {
+    setBusy(provider);
+    setError(null);
+    try {
+      await apiFetch<void>(`/deploys/connections/${provider}`, { method: "DELETE" });
+      onChange();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="sheet flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5 text-sm">
+      {providers.map((p) => (
+        <p key={p.provider} className="flex min-w-0 items-center gap-2">
+          <ProviderBadge provider={p.provider} />
+          <span className="truncate text-pencil">{p.account}</span>
+          <button
+            type="button"
+            onClick={() => void disconnect(p.provider)}
+            disabled={busy !== null}
+            className="text-xs font-semibold text-pencil underline-offset-2 hover:text-overdue hover:underline"
+          >
+            {t.deploys.disconnect}
+          </button>
+        </p>
+      ))}
+      {error && (
+        <p role="alert" className="error-text w-full">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Tous / Vercel / Render, avec le nombre de projets de chacun. */
+function ProviderFilter({
+  report,
+  value,
+  onChange,
+}: {
+  report: DeploysReport;
+  value: Filter;
+  onChange: (next: Filter) => void;
+}) {
+  const t = useT();
+  const options: { id: Filter; label: string; count: number }[] = [
+    { id: "all", label: t.deploys.filterAll, count: report.deploys.length },
+    ...report.providers
+      .filter((p) => p.connected)
+      .map((p) => ({
+        id: p.provider,
+        label: t.deploys.providers[p.provider].name,
+        count: report.deploys.filter((d) => d.provider === p.provider).length,
+      })),
+  ];
+  return (
+    <div role="group" aria-label={t.deploys.filterLabel} className="flex flex-wrap gap-1.5">
+      {options.map((o) => {
+        const active = o.id === value;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(o.id)}
+            className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold ${
+              active ? "border-night bg-night text-white" : "border-rule bg-sheet text-graphite hover:border-pencil"
+            }`}
+          >
+            {o.label}
+            <span className={`figures text-xs ${active ? "text-white/70" : "text-pencil"}`}>{o.count}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function ProviderBadge({ provider }: { provider: DeployProvider }) {
+  const t = useT();
+  return (
+    <span className={`rounded-md px-1.5 py-0.5 text-xs font-bold ${PROVIDER_TONE[provider]}`}>
+      {t.deploys.providers[provider].name}
+    </span>
   );
 }
 
@@ -129,7 +248,6 @@ function DeployRow({ deploy }: { deploy: Deploy }) {
   const t = useT();
   const f = useFormat();
   const tone = TONE[deploy.status];
-  const provider = t.deploys.providers[deploy.provider].name;
 
   return (
     <li className="relative flex flex-col gap-3 border-b border-rule py-4 pr-5 pl-7 last:border-b-0 sm:flex-row sm:items-center">
@@ -151,15 +269,18 @@ function DeployRow({ deploy }: { deploy: Deploy }) {
             {deploy.commit_message.split("\n")[0]}
           </p>
         )}
-        <p className="mt-1 text-sm text-pencil">
-          {provider}, {f.date(deploy.created_at, "dayTime")}
-          {deploy.branch ? `, ${t.deploys.commitOn(deploy.branch)}` : ""}
-          {deploy.commit_sha && (
-            <>
-              {", "}
-              <code className="text-xs">{deploy.commit_sha.slice(0, 7)}</code>
-            </>
-          )}
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-pencil">
+          <ProviderBadge provider={deploy.provider} />
+          <span>
+            {f.date(deploy.created_at, "dayTime")}
+            {deploy.branch ? `, ${t.deploys.commitOn(deploy.branch)}` : ""}
+            {deploy.commit_sha && (
+              <>
+                {", "}
+                <code className="text-xs">{deploy.commit_sha.slice(0, 7)}</code>
+              </>
+            )}
+          </span>
         </p>
       </div>
       <div className="flex shrink-0 gap-2">
