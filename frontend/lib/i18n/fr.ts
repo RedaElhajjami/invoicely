@@ -33,6 +33,7 @@ export const fr = {
     rateInvalid: "Taux horaire invalide (ex. 45 ou 45,50)",
   },
   nav: {
+    git: "Guide Git",
     deploys: "Déploiements",
     tools: "Outils",
     dashboard: "Tableau de bord",
@@ -698,7 +699,29 @@ export const fr = {
     disconnect: "Déconnecter",
     tokenRefused: "Le token a été refusé. Collez-en un nouveau.",
   },
+  git: {
+    title: "Guide Git",
+    description:
+      "Les commandes Git et GitHub qu'on utilise vraiment, expliquées simplement. Et quoi faire quand on s'est trompé.",
+    cycleTitle: "Le chemin d'un changement",
+    stations: [
+      { name: "Votre dossier", text: "Les fichiers que vous modifiez" },
+      { name: "Prêt à commiter", text: "Ce que vous avez ajouté" },
+      { name: "Votre historique", text: "Les commits sur votre ordinateur" },
+      { name: "GitHub", text: "Le dépôt partagé" },
+    ],
+    backToYou: "pour récupérer le travail des autres",
+    chaptersLabel: "Chapitres",
+    searchLabel: "Chercher une commande ou une situation",
+    searchPlaceholder: "Ex. annuler un commit, branche, conflit…",
+    results: (n: number) => `${n} ${plural(n, "résultat", "résultats")}`,
+    noResult: "Rien ne correspond. Essayez un autre mot, comme « annuler » ou « branche ».",
+    warn: "Attention :",
+    copy: "Copier la commande",
+    copied: "Commande copiée",
+  },
   palette: {
+    guide: "Guide Git",
     open: "Rechercher",
     placeholder: "Aller à une page ou un outil…",
     empty: "Rien ne correspond.",

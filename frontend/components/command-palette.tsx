@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentType, type Keyboard
 import {
   ActivityIcon,
   BoardIcon,
+  BranchIcon,
   ClientsIcon,
   GlobeIcon,
   InvoiceIcon,
@@ -18,12 +19,13 @@ import {
   ToolsIcon,
 } from "@/components/icons";
 import { isFreelance, useAccountMode } from "@/lib/account-mode";
-import { useT } from "@/lib/i18n/provider";
+import { GIT_CHAPTERS, recipeAnchor } from "@/lib/git-guide";
+import { useFormat, useT } from "@/lib/i18n/provider";
 import { TOOL_IDS } from "@/lib/tools";
 
 type Entry = {
   id: string;
-  group: "pages" | "tools";
+  group: "pages" | "tools" | "guide";
   label: string;
   hint?: string;
   href: string;
@@ -44,6 +46,7 @@ export function openPalette() {
 /** Recherche rapide (Ctrl+K ou ⌘K) : aller à une page ou à un outil de la boîte à outils. */
 export function CommandPalette() {
   const t = useT();
+  const { locale } = useFormat();
   const router = useRouter();
   const mode = useAccountMode();
   const [open, setOpen] = useState(false);
@@ -95,6 +98,7 @@ export function CommandPalette() {
       { id: "sites", href: "/sites", Icon: GlobeIcon },
       { id: "deploys", href: "/deploys", Icon: RocketIcon },
       { id: "tools", href: "/tools", Icon: ToolsIcon },
+      { id: "git", href: "/git", Icon: BranchIcon },
       { id: "settings", href: "/settings", Icon: SettingsIcon },
     ].map((p) => ({ ...p, group: "pages" as const, label: t.nav[p.id as keyof typeof t.nav] as string }));
     const tools: Entry[] = TOOL_IDS.map((id) => ({
@@ -104,12 +108,21 @@ export function CommandPalette() {
       hint: t.tools.items[id].text,
       href: `/tools#${id}`,
     }));
-    return [...pages, ...tools];
-  }, [mode, t]);
+    // Le guide Git : chaque chapitre, et chaque situation « je me suis trompé »
+    const guide: Entry[] = GIT_CHAPTERS.flatMap((chapter) => [
+      { id: `git-${chapter.id}`, group: "guide" as const, label: chapter.title[locale], href: `/git#${chapter.id}` },
+      ...chapter.items.flatMap((item) => {
+        if (item.kind !== "recipe") return [];
+        const anchor = recipeAnchor(chapter.id, item);
+        return [{ id: `git-${anchor}`, group: "guide" as const, label: item.question[locale], href: `/git#${anchor}` }];
+      }),
+    ]);
+    return [...pages, ...tools, ...guide];
+  }, [mode, t, locale]);
 
   const results = useMemo(() => {
     const q = normalize(query.trim());
-    if (!q) return entries;
+    if (!q) return entries.filter((e) => e.group !== "guide"); // le guide apparaît dès qu'on tape
     return entries.filter((e) => normalize(`${e.label} ${e.hint ?? ""} ${e.id}`).includes(q));
   }, [entries, query]);
 

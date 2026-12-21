@@ -34,6 +34,7 @@ export const en: Dictionary = {
     rateInvalid: "Invalid hourly rate (e.g. 45 or 45.50)",
   },
   nav: {
+    git: "Git guide",
     deploys: "Deployments",
     tools: "Toolbox",
     dashboard: "Dashboard",
@@ -692,7 +693,29 @@ export const en: Dictionary = {
     disconnect: "Disconnect",
     tokenRefused: "The token was refused. Paste a new one.",
   },
+  git: {
+    title: "Git guide",
+    description:
+      "The Git and GitHub commands people actually use, explained simply. And what to do when you've made a mistake.",
+    cycleTitle: "How a change travels",
+    stations: [
+      { name: "Your folder", text: "The files you edit" },
+      { name: "Ready to commit", text: "What you've staged" },
+      { name: "Your history", text: "Commits on your computer" },
+      { name: "GitHub", text: "The shared repository" },
+    ],
+    backToYou: "to get what others have done",
+    chaptersLabel: "Chapters",
+    searchLabel: "Search for a command or a situation",
+    searchPlaceholder: "E.g. undo a commit, branch, conflict…",
+    results: (n: number) => `${n} ${plural(n, "result", "results")}`,
+    noResult: "Nothing matches. Try another word, like “undo” or “branch”.",
+    warn: "Careful:",
+    copy: "Copy the command",
+    copied: "Command copied",
+  },
   palette: {
+    guide: "Git guide",
     open: "Search",
     placeholder: "Go to a page or a tool…",
     empty: "Nothing matches.",

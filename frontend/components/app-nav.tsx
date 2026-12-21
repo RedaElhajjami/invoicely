@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore, type ComponentType } from "r
 import {
   ActivityIcon,
   BoardIcon,
+  BranchIcon,
   ClientsIcon,
   GlobeIcon,
   InvoiceIcon,
@@ -38,6 +39,7 @@ export type NavSection =
   | "sites"
   | "tools"
   | "deploys"
+  | "git"
   | "settings";
 
 // Deux groupes : l'argent (factures, clients, réservé aux freelances), puis le suivi du travail
@@ -53,6 +55,7 @@ const WORK: NavLink[] = [
   { key: "sites", href: "/sites", Icon: GlobeIcon },
   { key: "deploys", href: "/deploys", Icon: RocketIcon },
   { key: "tools", href: "/tools", Icon: ToolsIcon },
+  { key: "git", href: "/git", Icon: BranchIcon },
   { key: "settings", href: "/settings", Icon: SettingsIcon },
 ];
 
