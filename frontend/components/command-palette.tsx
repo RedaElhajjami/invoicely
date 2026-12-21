@@ -12,6 +12,7 @@ import {
   InvoiceIcon,
   PulseIcon,
   PullRequestIcon,
+  RocketIcon,
   SearchIcon,
   SettingsIcon,
   ToolsIcon,
@@ -92,6 +93,7 @@ export function CommandPalette() {
       { id: "reviews", href: "/reviews", Icon: PullRequestIcon },
       { id: "projects", href: "/projects", Icon: BoardIcon },
       { id: "sites", href: "/sites", Icon: GlobeIcon },
+      { id: "deploys", href: "/deploys", Icon: RocketIcon },
       { id: "tools", href: "/tools", Icon: ToolsIcon },
       { id: "settings", href: "/settings", Icon: SettingsIcon },
     ].map((p) => ({ ...p, group: "pages" as const, label: t.nav[p.id as keyof typeof t.nav] as string }));

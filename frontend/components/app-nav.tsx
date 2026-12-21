@@ -11,6 +11,7 @@ import {
   InvoiceIcon,
   PulseIcon,
   PullRequestIcon,
+  RocketIcon,
   SearchIcon,
   SettingsIcon,
   SidebarIcon,
@@ -36,6 +37,7 @@ export type NavSection =
   | "projects"
   | "sites"
   | "tools"
+  | "deploys"
   | "settings";
 
 // Deux groupes : l'argent (factures, clients, réservé aux freelances), puis le suivi du travail
@@ -49,6 +51,7 @@ const WORK: NavLink[] = [
   { key: "reviews", href: "/reviews", Icon: PullRequestIcon },
   { key: "projects", href: "/projects", Icon: BoardIcon },
   { key: "sites", href: "/sites", Icon: GlobeIcon },
+  { key: "deploys", href: "/deploys", Icon: RocketIcon },
   { key: "tools", href: "/tools", Icon: ToolsIcon },
   { key: "settings", href: "/settings", Icon: SettingsIcon },
 ];

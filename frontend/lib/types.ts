@@ -267,3 +267,34 @@ export type ReviewPull = ActivityPull & {
 };
 
 export type ReviewsReport = { github: GitHubState; to_review: ReviewPull[]; mine: ReviewPull[] };
+
+export type DeployProvider = "vercel" | "render";
+export type DeployStatus = "ready" | "building" | "failed" | "canceled";
+
+export type DeployProviderState = {
+  provider: DeployProvider;
+  connected: boolean;
+  account: string | null;
+  team_id: string | null;
+  error: string | null;
+};
+
+export type Deploy = {
+  provider: DeployProvider;
+  id: string;
+  project: string;
+  status: DeployStatus;
+  created_at: string;
+  url: string | null;
+  logs_url: string | null;
+  branch: string | null;
+  commit_sha: string | null;
+  commit_message: string | null;
+  production: boolean;
+};
+
+export type DeploysReport = {
+  configured: boolean;
+  providers: DeployProviderState[];
+  deploys: Deploy[];
+};

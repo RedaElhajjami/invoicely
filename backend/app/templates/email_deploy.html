@@ -1,0 +1,18 @@
+<div style="font-family: Arial, sans-serif; max-width: 520px; margin: auto; color: #111">
+  <p>Le déploiement de <strong>{{ project }}</strong> sur {{ provider }} a échoué.</p>
+  {% if commit_message %}
+  <p style="color:#555">
+    Commit {% if commit_sha %}<code>{{ commit_sha }}</code>{% endif %}
+    {% if branch %}sur <code>{{ branch }}</code>{% endif %} : {{ commit_message }}
+  </p>
+  {% endif %}
+  <p style="margin: 28px 0">
+    {% if logs_url %}
+    <a href="{{ logs_url }}" style="background:#b3261e;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none">
+      Voir les logs du build
+    </a>
+    {% endif %}
+    <a href="{{ link }}" style="color:#0d5c63;margin-left:12px">Tous mes déploiements</a>
+  </p>
+  <p style="color:#666;font-size:13px">Alerte envoyée par Invoicely. Un seul email par déploiement raté.</p>
+</div>

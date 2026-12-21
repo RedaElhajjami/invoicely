@@ -7,6 +7,7 @@ from app.routers import (
     activity,
     clients,
     dashboard,
+    deploys,
     github,
     invoices,
     jobs,
@@ -41,6 +42,7 @@ app.include_router(monitors.router)
 app.include_router(tasks.router)
 app.include_router(projects.router)
 app.include_router(activity.router)
+app.include_router(deploys.router)
 
 
 @app.get("/health")

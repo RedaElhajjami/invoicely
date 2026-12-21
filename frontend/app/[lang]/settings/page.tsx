@@ -4,6 +4,7 @@ import { PageHeader, PageShell } from "@/components/page-header";
 import { getDictionary, toLocale } from "@/lib/i18n";
 
 import { AccountModeSettings } from "./account-mode-settings";
+import { DeployConnections } from "./deploy-connections";
 import { GitHubConnection } from "./github-connection";
 import { ProfileForm } from "./profile-form";
 
@@ -24,6 +25,7 @@ export default async function SettingsPage({ params }: PageProps<"/[lang]/settin
           </div>
           <div className="space-y-8">
             <GitHubConnection />
+            <DeployConnections />
             <section aria-labelledby="language-title" className="sheet space-y-3 p-6">
               <h2 id="language-title" className="text-lg font-bold">
                 {t.settings.languageTitle}
