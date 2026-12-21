@@ -52,8 +52,8 @@ export function TimestampTool() {
 
   const rows: [string, string][] = date
     ? [
-        [t.tools.timestamp.local, date.toLocaleString(locale, { dateStyle: "full", timeStyle: "medium" })],
-        [t.tools.timestamp.utc, date.toLocaleString(locale, { dateStyle: "full", timeStyle: "medium", timeZone: "UTC" })],
+        [t.tools.timestamp.local, date.toLocaleString(locale, { dateStyle: "full", timeStyle: "medium", hourCycle: "h23" })],
+        [t.tools.timestamp.utc, date.toLocaleString(locale, { dateStyle: "full", timeStyle: "medium", hourCycle: "h23", timeZone: "UTC" })],
         [t.tools.timestamp.iso, date.toISOString()],
         [t.tools.timestamp.unixS, String(Math.floor(date.getTime() / 1000))],
         [t.tools.timestamp.unixMs, String(date.getTime())],
