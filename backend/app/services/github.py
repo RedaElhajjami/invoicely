@@ -162,21 +162,22 @@ class GitHubApi:
         self,
         token: str,
         repo: str,
-        author: str,
+        author: str | None,
         since: datetime,
         until: datetime,
         branch: str | None = None,
     ) -> list[Row]:
-        """Commits de `author` sur la branche (par défaut : la branche principale)."""
+        """Commits de `author` (tous si None) sur la branche (par défaut : la principale)."""
         commits: list[Row] = []
         for page in range(1, MAX_COMMIT_PAGES + 1):
             params: dict[str, Any] = {
-                "author": author,
                 "since": since.isoformat(),
                 "until": until.isoformat(),
                 "per_page": 100,
                 "page": page,
             }
+            if author:
+                params["author"] = author
             if branch:
                 params["sha"] = branch
             batch = self._get(token, f"/repos/{repo}/commits", params)

@@ -72,6 +72,14 @@ class FakeActivityApi:
         self.searches: dict[str, list[dict[str, Any]]] = {}
         self.queries: list[str] = []
         self.fail: Exception | None = None
+        self.user: dict[str, Any] = {"login": "reda", "name": "Reda El Hajjami", "id": 7}
+        self.repos: list[dict[str, Any]] = []
+
+    def get_user(self, token: str) -> dict[str, Any]:
+        return self.user
+
+    def list_repos(self, token: str) -> list[dict[str, Any]]:
+        return self.repos
 
     def list_user_events(self, token: str, login: str, page: int) -> list[dict[str, Any]]:
         if self.fail:
@@ -153,6 +161,51 @@ def test_collect_activity_reads_every_branch_once() -> None:
     assert {p.number for p in activity.pulls_opened} == {4, 9}
     assert {p.number for p in activity.pulls_merged} == {4, 3}
     assert api.queries == ["author:reda updated:>=2026-12-18"]
+
+
+def unlinked_commit(sha: str, at: str, name: str, email: str) -> dict[str, Any]:
+    """Commit fait avec un email que GitHub ne relie à aucun compte : `author` est vide."""
+    commit = gh_commit(sha, at, f"commit {sha}")
+    commit["author"] = None
+    commit["commit"]["author"].update({"name": name, "email": email})
+    return commit
+
+
+def test_collect_activity_counts_commits_with_unknown_email() -> None:
+    api = FakeActivityApi()
+    api.events = [push("reda/app", "main", "2026-12-20T20:00:00Z")]
+    linked = gh_commit("a", "2026-12-20T09:00:00Z", "relié au compte", login="RedaElhajjami")
+    linked["commit"]["author"]["email"] = "pro@reda.dev"
+    api.commits = {
+        ("reda/app", "main"): [
+            linked,
+            unlinked_commit("b", "2026-12-20T10:00:00Z", "RedaElhajjami", "perso@mail.com"),
+            unlinked_commit("c", "2026-12-20T11:00:00Z", "Reda El Hajjami", "autre@mail.com"),
+            unlinked_commit("d", "2026-12-20T12:00:00Z", "Quelqu'un", "pro@reda.dev"),
+            unlinked_commit("e", "2026-12-20T13:00:00Z", "Yasmine", "yasmine@mail.com"),
+            gh_commit("f", "2026-12-20T14:00:00Z", "collègue", login="yasmine"),
+        ]
+    }
+    api.user["login"] = "RedaElhajjami"
+
+    activity = collect_activity(api, "tok", "RedaElhajjami", SINCE, UNTIL)  # type: ignore[arg-type]
+
+    # a : relié ; b : même nom que le login ; c : nom du profil ; d : email déjà vu sur « a »
+    assert {c.sha for c in activity.commits} == {"a", "b", "c", "d"}
+
+
+def test_collect_activity_uses_recently_pushed_repos() -> None:
+    """Le flux d'activité GitHub est en retard : les dépôts poussés aujourd'hui comptent."""
+    api = FakeActivityApi()
+    api.repos = [
+        {"full_name": "reda/app", "default_branch": "main", "pushed_at": "2026-12-20T15:00:00Z"},
+        {"full_name": "reda/old", "default_branch": "main", "pushed_at": "2026-11-01T15:00:00Z"},
+    ]
+    api.commits = {("reda/app", "main"): [gh_commit("x", "2026-12-20T14:00:00Z", "fix")]}
+
+    activity = collect_activity(api, "tok", "reda", SINCE, UNTIL)  # type: ignore[arg-type]
+
+    assert [c.sha for c in activity.commits] == ["x"]
 
 
 def test_summarize_by_repo_and_day() -> None:

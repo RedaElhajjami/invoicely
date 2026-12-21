@@ -6,7 +6,12 @@ Comment on retrouve le travail d'une période :
    commits : on ne garde donc que le couple (dépôt, branche).
 2. Pour chaque branche, on lit ses commits sur la période. Les commits faits hier mais poussés
    ce matin sont bien comptés : on garde tous les pushs faits depuis le début de la période.
-3. La recherche GitHub donne les PR ouvertes ou fusionnées sur la période.
+   Les dépôts poussés sur la période (`/user/repos`) complètent la liste avec leur branche
+   principale : le flux d'activité de GitHub peut avoir plusieurs heures de retard.
+3. On garde les commits de l'utilisateur : ceux reliés à son compte GitHub, et aussi ceux
+   faits avec un email que GitHub ne connaît pas (non ajouté dans Settings > Emails), reconnus
+   à leur nom ou à leur email. Sans ça, `?author=login` ne les renvoie pas du tout.
+4. La recherche GitHub donne les PR ouvertes ou fusionnées sur la période.
 """
 
 from __future__ import annotations
@@ -17,7 +22,7 @@ from datetime import date, datetime, time, timedelta, tzinfo
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from app.services.github import GitHubApi, GitHubNotFoundError, _parse_date
+from app.services.github import GitHubApi, GitHubError, GitHubNotFoundError, _parse_date
 from app.services.timesheet import WorkCommit, commit_minutes
 
 Row = dict[str, Any]
@@ -83,6 +88,58 @@ def pushed_branches(events: list[Row], since: datetime) -> list[tuple[str, str]]
     return seen[:MAX_BRANCHES]
 
 
+def pushed_repos(repos: list[Row], since: datetime) -> list[tuple[str, str]]:
+    """(dépôt, branche principale) des dépôts poussés depuis `since`."""
+    found: list[tuple[str, str]] = []
+    for repo in repos:
+        pushed = repo.get("pushed_at")
+        if pushed and _parse_date(pushed) >= since and repo.get("full_name"):
+            found.append((repo["full_name"], repo.get("default_branch") or "main"))
+    return found
+
+
+@dataclass
+class Identity:
+    """Ce qui permet de reconnaître les commits de l'utilisateur."""
+
+    login: str
+    names: set[str] = field(default_factory=set)
+    emails: set[str] = field(default_factory=set)
+
+    def owns(self, commit: Row) -> bool:
+        linked = (commit.get("author") or {}).get("login")
+        if linked:
+            return str(linked).lower() == self.login.lower()
+        # Email inconnu de GitHub : on compare le nom et l'email écrits dans le commit
+        author = (commit.get("commit") or {}).get("author") or {}
+        name = str(author.get("name") or "").strip().lower()
+        email = str(author.get("email") or "").strip().lower()
+        return (bool(email) and email in self.emails) or (bool(name) and name in self.names)
+
+    def learn(self, commit: Row) -> None:
+        """Un commit relié au compte donne un email de plus à reconnaître."""
+        if (commit.get("author") or {}).get("login", "").lower() == self.login.lower():
+            email = ((commit.get("commit") or {}).get("author") or {}).get("email")
+            if email:
+                self.emails.add(str(email).lower())
+
+
+def user_identity(api: GitHubApi, token: str, login: str) -> Identity:
+    identity = Identity(login=login, names={login.lower()})
+    identity.emails.add(f"{login.lower()}@users.noreply.github.com")
+    try:
+        user = api.get_user(token)
+    except GitHubError:
+        return identity
+    if user.get("name"):
+        identity.names.add(str(user["name"]).strip().lower())
+    if user.get("email"):
+        identity.emails.add(str(user["email"]).lower())
+    if user.get("id"):
+        identity.emails.add(f"{user['id']}+{login.lower()}@users.noreply.github.com")
+    return identity
+
+
 def recent_events(api: GitHubApi, token: str, login: str, since: datetime) -> list[Row]:
     events: list[Row] = []
     for page in range(1, MAX_EVENT_PAGES + 1):
@@ -132,19 +189,36 @@ def collect_activity(
     """Commits et PR de `login` entre `since` (inclus) et `until` (exclu), tous dépôts confondus."""
     activity = Activity()
     seen: set[str] = set()
+    identity = user_identity(api, token, login)
 
-    for repo, branch in pushed_branches(recent_events(api, token, login, since), since):
+    branches = pushed_branches(recent_events(api, token, login, since), since)
+    try:
+        extra = pushed_repos(api.list_repos(token), since)
+    except GitHubError:
+        extra = []
+    for key in extra:
+        if key not in branches and len(branches) < MAX_BRANCHES:
+            branches.append(key)
+
+    found: list[tuple[str, str, Row]] = []
+    for repo, branch in branches:
         try:
-            commits = api.list_commits(token, repo, login, since, until, branch=branch)
+            commits = api.list_commits(token, repo, None, since, until, branch=branch)
         except GitHubNotFoundError:
             continue  # branche supprimée après fusion, ou dépôt devenu inaccessible
         for commit in commits:
-            if commit["sha"] in seen or len(commit.get("parents") or []) > 1:
-                continue  # déjà vu sur une autre branche, ou commit de fusion
-            work = _to_repo_commit(repo, branch, commit)
-            if since <= work.authored_at < until:
-                seen.add(work.sha)
-                activity.commits.append(work)
+            identity.learn(commit)
+            found.append((repo, branch, commit))
+
+    for repo, branch, commit in found:
+        if commit["sha"] in seen or len(commit.get("parents") or []) > 1:
+            continue  # déjà vu sur une autre branche, ou commit de fusion
+        if not identity.owns(commit):
+            continue  # commit d'une autre personne sur la même branche
+        work = _to_repo_commit(repo, branch, commit)
+        if since <= work.authored_at < until:
+            seen.add(work.sha)
+            activity.commits.append(work)
 
     query = f"author:{login} updated:>={since.date().isoformat()}"
     for pull in map(to_pull, api.search_pulls(token, query)):
