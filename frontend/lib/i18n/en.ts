@@ -43,6 +43,8 @@ export const en: Dictionary = {
     work: "Work tracking",
     logout: "Log out",
     menu: "Main menu",
+    collapse: "Collapse menu",
+    expand: "Expand menu",
   },
   home: {
     login: "Log in",

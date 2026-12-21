@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ComponentType } from "react";
+import { useSyncExternalStore, type ComponentType } from "react";
 
 import {
   BoardIcon,
@@ -10,11 +10,13 @@ import {
   InvoiceIcon,
   PulseIcon,
   SettingsIcon,
+  SidebarIcon,
 } from "@/components/icons";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
 import { useT } from "@/lib/i18n/provider";
+import { isNavCollapsed, setNavCollapsed, subscribeNav } from "@/lib/nav";
 
 type NavLink = { key: NavSection; href: string; Icon: ComponentType<{ size?: number }> };
 
@@ -34,10 +36,12 @@ const WORK: NavLink[] = [
 
 /**
  * Menu de l'app : colonne sombre à gauche sur grand écran, barre en haut sur mobile.
+ * Sur grand écran, un bouton replie le menu en icônes seules (choix gardé dans le navigateur).
  * `current` indique la section active (pas de usePathname : il casserait le prerender).
  */
 export function AppNav({ current }: { current?: NavSection }) {
   const t = useT();
+  const collapsed = useSyncExternalStore(subscribeNav, isNavCollapsed, () => false);
 
   function item({ key, href, Icon }: NavLink) {
     const active = key === current;
@@ -46,22 +50,23 @@ export function AppNav({ current }: { current?: NavSection }) {
         <Link
           href={href}
           aria-current={active ? "page" : undefined}
-          className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
+          title={t.nav[key]}
+          className={`nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
             active
               ? "bg-highlighter/12 text-highlighter"
               : "text-night-text hover:bg-white/6 hover:text-white"
           }`}
         >
           <Icon size={18} />
-          {t.nav[key]}
+          <span className="nav-label">{t.nav[key]}</span>
         </Link>
       </li>
     );
   }
 
   return (
-    <header className="bg-night text-night-text lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:w-60 lg:flex-col">
-      <div className="flex items-center justify-between gap-4 px-5 pt-4 pb-2 lg:px-6 lg:pt-6 lg:pb-8">
+    <header className="bg-night text-night-text lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:flex-col app-sidebar">
+      <div className="nav-head flex items-center justify-between gap-4 px-5 pt-4 pb-2 lg:px-6 lg:pt-6 lg:pb-8">
         <Logo href="/dashboard" tone="dark" />
         <div className="lg:hidden">
           <LanguageSwitcher tone="dark" />
@@ -73,17 +78,30 @@ export function AppNav({ current }: { current?: NavSection }) {
           {MONEY.map(item)}
           <li
             aria-hidden="true"
-            className="hidden px-3 pt-5 pb-1.5 text-xs font-semibold text-night-muted lg:block"
+            className="nav-collapse-hide hidden px-3 pt-5 pb-1.5 text-xs font-semibold text-night-muted lg:block"
           >
             {t.nav.work}
           </li>
+          <li aria-hidden="true" className="nav-divider hidden" />
           {WORK.map(item)}
         </ul>
       </nav>
 
-      <div className="hidden flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-4 lg:flex">
+      <div className="nav-foot hidden flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-4 lg:flex">
         <LogoutButton />
-        <LanguageSwitcher tone="dark" />
+        <div className="nav-collapse-hide">
+          <LanguageSwitcher tone="dark" />
+        </div>
+        <button
+          type="button"
+          onClick={() => setNavCollapsed(!collapsed)}
+          aria-pressed={collapsed}
+          aria-label={collapsed ? t.nav.expand : t.nav.collapse}
+          title={collapsed ? t.nav.expand : t.nav.collapse}
+          className="flex size-8 items-center justify-center rounded-lg text-night-text transition-colors hover:bg-white/6 hover:text-white"
+        >
+          <SidebarIcon size={18} className="nav-toggle-icon transition-transform" />
+        </button>
       </div>
     </header>
   );

@@ -42,6 +42,8 @@ export const fr = {
     work: "Suivi du travail",
     logout: "Se déconnecter",
     menu: "Menu principal",
+    collapse: "Réduire le menu",
+    expand: "Ouvrir le menu",
   },
   home: {
     login: "Se connecter",
