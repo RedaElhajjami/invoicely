@@ -1,12 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { apiFetch } from "@/lib/api";
 import { useFormat, useT } from "@/lib/i18n/provider";
 import { computeTotals, lineAmount, parseMoney, parseQuantity } from "@/lib/money";
-import type { Client, Invoice, InvoiceInput } from "@/lib/types";
+import type { Client, Invoice, InvoiceInput, Task } from "@/lib/types";
 
 import { GitHubImport, type ImportedRow } from "./github-import";
 
@@ -26,7 +26,12 @@ export function InvoiceForm({ initial }: { initial?: Invoice }) {
   const f = useFormat();
   const formatMoney = f.money;
   const [clients, setClients] = useState<Client[]>([]);
-  const [clientId, setClientId] = useState(initial?.client_id ?? "");
+  // Depuis la page Projets : /invoices/new?client=...&tasks=id1,id2 (tâches terminées)
+  const params = useSearchParams();
+  const fromClient = initial ? null : params.get("client");
+  const fromTasks = initial ? null : params.get("tasks");
+  const [clientId, setClientId] = useState(initial?.client_id ?? fromClient ?? "");
+  const [importedCount, setImportedCount] = useState(0);
   const [issueDate, setIssueDate] = useState(initial?.issue_date ?? today());
   const [dueDate, setDueDate] = useState(initial?.due_date ?? today(30));
   const [currency, setCurrency] = useState(initial?.currency ?? "EUR");
@@ -50,6 +55,20 @@ export function InvoiceForm({ initial }: { initial?: Invoice }) {
       .then(setClients)
       .catch((e: unknown) => setError(String(e)));
   }, []);
+
+  // Une ligne par tâche terminée (quantité 1, prix à remplir)
+  useEffect(() => {
+    if (!fromClient || !fromTasks) return;
+    const ids = new Set(fromTasks.split(","));
+    apiFetch<Task[]>(`/tasks?client_id=${encodeURIComponent(fromClient)}`)
+      .then((list) => {
+        const picked = list.filter((task) => ids.has(task.id));
+        if (picked.length === 0) return;
+        setRows(picked.map((task) => ({ description: task.title, quantity: "1", unitPrice: "" })));
+        setImportedCount(picked.length);
+      })
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+  }, [fromClient, fromTasks]);
 
   // Aperçu des totaux, calculé comme le backend (en centimes)
   const amounts = rows.map((r) => {
@@ -170,6 +189,11 @@ export function InvoiceForm({ initial }: { initial?: Invoice }) {
           <h2 id="invoice-lines" className="mb-5 text-lg font-bold">
             {t.invoiceForm.lines}
           </h2>
+          {importedCount > 0 && (
+            <p role="status" className="mb-4 rounded-lg bg-highlighter/30 px-3 py-2 text-sm font-semibold">
+              {t.invoiceForm.fromTasks(importedCount)}
+            </p>
+          )}
           <div className="hidden grid-cols-[1fr_5.5rem_8rem_7.5rem_2rem] gap-3 border-b border-graphite pb-2 text-xs font-semibold text-pencil sm:grid">
             <span>{t.invoiceForm.description}</span>
             <span>{t.invoiceForm.quantity}</span>

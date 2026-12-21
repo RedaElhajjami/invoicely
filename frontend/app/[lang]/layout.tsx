@@ -4,6 +4,7 @@ import { Bricolage_Grotesque, Schibsted_Grotesk } from "next/font/google";
 import { LOCALES } from "@/lib/i18n/config";
 import { getDictionary, toLocale } from "@/lib/i18n";
 import { I18nProvider } from "@/lib/i18n/provider";
+import { NAV_KEY } from "@/lib/nav";
 
 import "../globals.css";
 
@@ -18,6 +19,8 @@ const bricolage = Bricolage_Grotesque({
   subsets: ["latin", "latin-ext"],
   axes: ["wdth", "opsz"],
 });
+
+const NAV_SCRIPT = `try{if(localStorage.getItem("${NAV_KEY}")==="collapsed")document.documentElement.dataset.nav="collapsed"}catch(e){}`;
 
 // Chaque page existe en deux versions, /fr/... et /en/..., générées au build
 export function generateStaticParams() {
@@ -35,7 +38,16 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const locale = toLocale((await params).lang);
   return (
-    <html lang={locale} className={`${schibsted.variable} ${bricolage.variable} h-full`}>
+    <html
+      lang={locale}
+      className={`${schibsted.variable} ${bricolage.variable} h-full`}
+      // data-nav est posé par le script ci-dessous, avant que React ne prenne la main
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Menu replié ou non : lu avant l'affichage, pour éviter un saut de mise en page */}
+        <script dangerouslySetInnerHTML={{ __html: NAV_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <I18nProvider locale={locale}>{children}</I18nProvider>
       </body>

@@ -43,6 +43,8 @@ export const en: Dictionary = {
     work: "Work tracking",
     logout: "Log out",
     menu: "Main menu",
+    collapse: "Collapse menu",
+    expand: "Expand menu",
   },
   home: {
     login: "Log in",
@@ -250,6 +252,8 @@ export const en: Dictionary = {
     viewInvoice: "View invoice",
     loadingInvoice: "Loading invoice",
     loadingForm: "Loading form",
+    fromTasks: (n: number) =>
+      `${n} ${plural(n, "line", "lines")} taken from finished tasks: enter the price of each one.`,
   },
   invoiceDetail: {
     back: "All invoices",
@@ -414,6 +418,15 @@ export const en: Dictionary = {
     newTask: "New task",
     issue: "GitHub issue",
     issuePlaceholder: "https://github.com/me/project/issues/12",
+    clientsLabel: "Choose the board's client",
+    percentDone: (p: number) => `${p}% done`,
+    invoiceDone: (n: number) => `Invoice ${n} finished ${plural(n, "task", "tasks")}`,
+    invoiceDoneHint: "Creates a draft invoice with one line per finished task.",
+    completedOn: (date: string) => `Finished on ${date}`,
+    issuesHint: "Add an open issue as a “To do” task.",
+    pickRepo: "Choose a repository to see its open issues.",
+    showIssues: "Show issues",
+    hideIssues: "Hide",
   },
   skeleton: {
     figures: "Loading figures",

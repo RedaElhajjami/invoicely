@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { useT } from "@/lib/i18n/provider";
+import { useFormat, useT } from "@/lib/i18n/provider";
 import type { Task, TaskInput, TaskStatus } from "@/lib/types";
 
 import { COLUMNS, issueLabel } from "./board-utils";
@@ -32,6 +32,7 @@ export function TaskCard({
   onDelete,
 }: Props) {
   const t = useT();
+  const f = useFormat();
   const [editing, setEditing] = useState(false);
   const col = COLUMNS.findIndex((c) => c.status === task.status);
   const prev = COLUMNS[col - 1];
@@ -62,7 +63,7 @@ export function TaskCard({
         onDragStart();
       }}
       onDragEnd={onDragEnd}
-      className={`sheet group cursor-grab space-y-2 p-3 active:cursor-grabbing ${
+      className={`sheet group relative cursor-grab space-y-2 p-3.5 transition-shadow hover:shadow-[0_6px_16px_-8px_rgb(11_50_54/0.35)] active:cursor-grabbing ${
         dragging ? "opacity-40" : ""
       }`}
     >
@@ -88,8 +89,15 @@ export function TaskCard({
         </a>
       )}
 
-      {/* Boutons : déplacer sans la souris (clavier, écran tactile) */}
-      <div className="-mx-1.5 -mb-1.5 flex items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+      {task.status === "done" && task.completed_at && (
+        <p className="text-xs font-semibold text-paid">
+          {t.projects.completedOn(f.date(task.completed_at, "short"))}
+        </p>
+      )}
+
+      {/* Boutons : déplacer sans la souris (clavier, écran tactile). Sur grand écran, ils
+          apparaissent au survol, posés sur le coin de la carte, sans changer sa hauteur. */}
+      <div className="-mx-1.5 -mb-1.5 flex items-center gap-0.5 transition-opacity sm:absolute sm:-top-3.5 sm:right-2 sm:m-0 sm:rounded-lg sm:border sm:border-rule sm:bg-sheet sm:p-0.5 sm:opacity-0 sm:shadow-sm sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
         <button
           type="button"
           disabled={!prev}
@@ -130,7 +138,7 @@ export function TaskCard({
         >
           →
         </button>
-        <span className="ml-auto flex">
+        <span className="ml-auto flex sm:ml-0 sm:border-l sm:border-rule sm:pl-0.5">
           <button
             type="button"
             onClick={() => setEditing(true)}

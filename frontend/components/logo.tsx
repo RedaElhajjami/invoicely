@@ -20,7 +20,7 @@ export function Logo({ href = "/", tone = "light" }: { href?: string; tone?: "li
           strokeLinecap="round"
         />
       </svg>
-      Invoicely
+      <span className="logo-text nav-label">Invoicely</span>
     </Link>
   );
 }

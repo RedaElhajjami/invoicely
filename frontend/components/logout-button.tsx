@@ -19,10 +19,11 @@ export function LogoutButton() {
   return (
     <button
       onClick={logout}
+      title={t.nav.logout}
       className="inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap text-night-text transition-colors hover:text-white"
     >
       <LogoutIcon size={16} />
-      {t.nav.logout}
+      <span className="nav-label">{t.nav.logout}</span>
     </button>
   );
 }

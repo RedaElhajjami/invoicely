@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
 
 import { EmptyState } from "@/components/empty-state";
-import { BoardIcon } from "@/components/icons";
+import { Avatar } from "@/components/avatar";
+import { BoardIcon, InvoiceIcon } from "@/components/icons";
 import { apiFetch } from "@/lib/api";
 import { useT } from "@/lib/i18n/provider";
 import type { Client, GitHubIssue, Task, TaskInput, TaskStatus } from "@/lib/types";
@@ -176,25 +177,74 @@ export function ProjectsBoard() {
     );
   }
 
+  const done = tasks ? columnOf(tasks, "done") : [];
+  const percent = tasks?.length ? Math.round((done.length / tasks.length) * 100) : 0;
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end gap-4">
-        <label className="field w-full max-w-xs">
-          {t.common.client}
-          <select value={clientId} onChange={(e) => setClientId(e.target.value)} className="input">
-            {clients.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {tasks && (
-          <p className="pb-2 text-sm text-pencil">
-            {t.projects.progress(columnOf(tasks, "done").length, tasks.length)}
-          </p>
-        )}
+      {/* Un onglet par client */}
+      <div
+        role="tablist"
+        aria-label={t.projects.clientsLabel}
+        className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+      >
+        {clients.map((c) => {
+          const active = c.id === clientId;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setClientId(c.id)}
+              className={`flex shrink-0 items-center gap-2 rounded-full border py-1 pr-4 pl-1 text-sm font-semibold transition-colors ${
+                active
+                  ? "border-night bg-night text-white"
+                  : "border-rule bg-sheet text-pencil hover:border-pencil hover:text-graphite"
+              }`}
+            >
+              <Avatar name={c.name} size="sm" />
+              {c.name}
+            </button>
+          );
+        })}
       </div>
+
+      {/* Avancement du projet, et facturer ce qui est fini */}
+      {tasks && tasks.length > 0 && (
+        <div className="sheet flex flex-wrap items-center gap-x-8 gap-y-4 px-5 py-4">
+          <div className="min-w-56 flex-1">
+            <div className="flex items-baseline justify-between gap-4">
+              <p className="display text-2xl font-bold">{t.projects.percentDone(percent)}</p>
+              <p className="text-sm text-pencil">{t.projects.progress(done.length, tasks.length)}</p>
+            </div>
+            <div
+              role="progressbar"
+              aria-valuenow={percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={t.projects.percentDone(percent)}
+              className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-paper"
+            >
+              <span className="bg-paid transition-[width] duration-500" style={{ width: `${percent}%` }} />
+              <span
+                className="bg-highlighter transition-[width] duration-500"
+                style={{ width: `${(columnOf(tasks, "in_progress").length / tasks.length) * 100}%` }}
+              />
+            </div>
+          </div>
+          {done.length > 0 && (
+            <Link
+              href={`/invoices/new?client=${clientId}&tasks=${done.map((task) => task.id).join(",")}`}
+              title={t.projects.invoiceDoneHint}
+              className="btn btn-primary"
+            >
+              <InvoiceIcon size={16} />
+              {t.projects.invoiceDone(done.length)}
+            </Link>
+          )}
+        </div>
+      )}
 
       {error && (
         <p role="alert" className="error-text">
@@ -202,7 +252,9 @@ export function ProjectsBoard() {
         </p>
       )}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_18rem]">
+      <GitHubIssues linked={linked} onImport={importIssue} />
+
+      <div>
         {tasks === null ? (
           <BoardSkeleton columnsOnly />
         ) : (
@@ -283,7 +335,6 @@ export function ProjectsBoard() {
           </div>
         )}
 
-        <GitHubIssues linked={linked} onImport={importIssue} />
       </div>
     </div>
   );

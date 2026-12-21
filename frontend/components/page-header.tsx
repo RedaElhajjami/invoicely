@@ -24,7 +24,7 @@ export function PageHeader({
 /** Conteneur des pages de l'app connectée, à droite du menu latéral. */
 export function PageShell({ children }: { children: ReactNode }) {
   return (
-    <main className="w-full flex-1 lg:pl-60">
+    <main className="app-main w-full flex-1">
       <div className="mx-auto w-full max-w-6xl px-5 pt-8 pb-20 sm:px-8 lg:px-10 lg:pt-10">
         {children}
       </div>
