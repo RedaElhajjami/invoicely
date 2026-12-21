@@ -1,4 +1,8 @@
+"use client";
+
 import type { CSSProperties, ReactNode } from "react";
+
+import { useT } from "@/lib/i18n/provider";
 
 /**
  * Squelettes de chargement : ils dessinent la forme du contenu qui arrive.
@@ -29,15 +33,10 @@ function Loading({
 const WIDTHS = ["72%", "54%", "64%", "46%", "68%", "58%"];
 
 /** Quelques lignes de texte (petits panneaux). */
-export function SkeletonLines({
-  label = "Chargement",
-  count = 3,
-}: {
-  label?: string;
-  count?: number;
-}) {
+export function SkeletonLines({ label, count = 3 }: { label?: string; count?: number }) {
+  const t = useT();
   return (
-    <Loading label={label} className="space-y-2.5">
+    <Loading label={label ?? t.common.loading} className="space-y-2.5">
       {Array.from({ length: count }, (_, i) => (
         <Skeleton key={i} className="h-3.5" style={{ width: WIDTHS[i % WIDTHS.length] }} />
       ))}
@@ -82,8 +81,9 @@ export function SkeletonTable({
 
 /** Les chiffres du tableau de bord. */
 export function SkeletonStats() {
+  const t = useT();
   return (
-    <Loading label="Chargement des chiffres" className="space-y-10">
+    <Loading label={t.skeleton.figures} className="space-y-10">
       <div className="grid gap-px overflow-hidden rounded border border-rule bg-rule sm:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="space-y-3 bg-sheet p-5">
@@ -111,9 +111,11 @@ export function SkeletonStats() {
 }
 
 /** Une facture (feuille de papier) en cours de chargement. */
-export function SkeletonDocument({ label = "Chargement de la facture" }: { label?: string }) {
+export function SkeletonDocument({ label }: { label?: string }) {
+  const t = useT();
   return (
-    <Loading label={label} className="document mx-auto max-w-4xl space-y-10 p-8 sm:p-12">
+    <Loading
+      label={label ?? t.invoiceForm.loadingInvoice} className="document mx-auto max-w-4xl space-y-10 p-8 sm:p-12">
       <div className="flex justify-between gap-6">
         <div className="space-y-3">
           <Skeleton className="h-6 w-40" />
@@ -144,9 +146,10 @@ export function SkeletonDocument({ label = "Chargement de la facture" }: { label
 }
 
 /** Un formulaire (nouvelle facture, modification). */
-export function SkeletonForm({ label = "Chargement du formulaire" }: { label?: string }) {
+export function SkeletonForm({ label }: { label?: string }) {
+  const t = useT();
   return (
-    <Loading label={label} className="sheet space-y-6 p-6">
+    <Loading label={label ?? t.invoiceForm.loadingForm} className="sheet space-y-6 p-6">
       <div className="grid gap-4 sm:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => (
           <div key={i} className="space-y-2">
@@ -165,8 +168,9 @@ export function SkeletonForm({ label = "Chargement du formulaire" }: { label?: s
 
 /** La liste des sites surveillés. */
 export function SkeletonSites() {
+  const t = useT();
   return (
-    <Loading label="Chargement des sites" className="sheet divide-y divide-rule">
+    <Loading label={t.sites.loading} className="sheet divide-y divide-rule">
       {Array.from({ length: 3 }, (_, i) => (
         <div key={i} className="space-y-3 p-5">
           <div className="flex items-center gap-3">

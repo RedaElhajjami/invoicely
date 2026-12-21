@@ -1,14 +1,10 @@
-import { formatMoney } from "@/lib/money";
+"use client";
+
+import { useFormat, useT } from "@/lib/i18n/provider";
 import type { MonthlyRevenue } from "@/lib/types";
 
 const PLOT_HEIGHT = 176; // px
 
-/** "2026-12" -> "déc." ; avec l'année pour le tableau : "décembre 2026" */
-function monthLabel(month: string, long = false): string {
-  const [year, m] = month.split("-").map(Number);
-  const date = new Date(year, m - 1, 1);
-  return date.toLocaleDateString("fr-FR", long ? { month: "long", year: "numeric" } : { month: "short" });
-}
 
 /** Graduation « ronde » de l'axe : 1, 2 ou 5 × 10^n, pour 3 ou 4 lignes au maximum. */
 function niceStep(max: number): number {
@@ -18,21 +14,20 @@ function niceStep(max: number): number {
   return factor * power;
 }
 
-function compactMoney(cents: number, currency: string): string {
-  return new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency,
-    notation: cents >= 1_000_000 ? "compact" : "standard",
-    maximumFractionDigits: 0,
-  }).format(cents / 100);
-}
 
 /**
  * Total encaissé mois par mois (12 derniers mois), en colonnes.
  * Une seule série par devise : pas de légende, le titre dit ce qui est tracé.
  */
 export function RevenueChart({ data }: { data: MonthlyRevenue }) {
+  const t = useT();
+  const f = useFormat();
   const { currency, months } = data;
+  /** "2026-12" -> "déc." / "Dec" ; avec l'année pour le tableau : "décembre 2026" */
+  const monthLabel = (month: string, long = false) =>
+    f.date(`${month}-01`, long ? "monthYear" : "month");
+  const compactMoney = (cents: number) => f.moneyCompact(cents, currency);
+  const formatMoney = (cents: number) => f.money(cents, currency);
   const total = months.reduce((sum, m) => sum + m.paid, 0);
   const max = Math.max(...months.map((m) => m.paid));
   const step = max > 0 ? niceStep(max) : 1;
@@ -45,28 +40,28 @@ export function RevenueChart({ data }: { data: MonthlyRevenue }) {
     <section aria-labelledby={`revenue-${currency}`} className="sheet p-6">
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id={`revenue-${currency}`} className="text-lg font-bold">
-          Encaissé par mois{" "}
+          {t.chart.title}{" "}
           <span className="font-semibold text-pencil">({currency})</span>
         </h2>
         <p className="figures text-sm text-pencil">
-          12 derniers mois :{" "}
-          <span className="font-semibold text-graphite">{formatMoney(total, currency)}</span>
+          {t.chart.last12} :{" "}
+          <span className="font-semibold text-graphite">{formatMoney(total)}</span>
         </p>
       </div>
 
       {total === 0 ? (
-        <p className="text-pencil">Aucun paiement reçu sur les 12 derniers mois.</p>
+        <p className="text-pencil">{t.chart.empty}</p>
       ) : (
         <div className="flex gap-3" aria-hidden="true">
           {/* Axe des montants */}
           <div className="relative w-14 shrink-0" style={{ height: PLOT_HEIGHT }}>
-            {ticks.map((t) => (
+            {ticks.map((tick) => (
               <span
-                key={t}
+                key={tick}
                 className="figures absolute right-0 -translate-y-1/2 text-xs text-pencil"
-                style={{ bottom: `${(t / top) * 100}%` }}
+                style={{ bottom: `${(tick / top) * 100}%` }}
               >
-                {compactMoney(t, currency)}
+                {compactMoney(tick)}
               </span>
             ))}
           </div>
@@ -74,11 +69,11 @@ export function RevenueChart({ data }: { data: MonthlyRevenue }) {
           <div className="min-w-0 flex-1">
             <div className="relative" style={{ height: PLOT_HEIGHT }}>
               {/* Lignes de repère discrètes */}
-              {ticks.map((t) => (
+              {ticks.map((tick) => (
                 <div
-                  key={t}
-                  className={`absolute inset-x-0 h-px ${t === 0 ? "bg-pencil/50" : "bg-rule"}`}
-                  style={{ bottom: `${(t / top) * 100}%` }}
+                  key={tick}
+                  className={`absolute inset-x-0 h-px ${tick === 0 ? "bg-pencil/50" : "bg-rule"}`}
+                  style={{ bottom: `${(tick / top) * 100}%` }}
                 />
               ))}
 
@@ -104,7 +99,7 @@ export function RevenueChart({ data }: { data: MonthlyRevenue }) {
                           className="figures absolute whitespace-nowrap text-xs font-semibold text-graphite group-hover:invisible"
                           style={{ bottom: `calc(${height}% + 4px)` }}
                         >
-                          {compactMoney(m.paid, currency)}
+                          {compactMoney(m.paid)}
                         </span>
                       )}
                       <div
@@ -113,7 +108,7 @@ export function RevenueChart({ data }: { data: MonthlyRevenue }) {
                         style={{ bottom: `calc(${height}% + 8px)` }}
                       >
                         <span className="block text-xs text-pencil">{monthLabel(m.month, true)}</span>
-                        <span className="figures font-bold">{formatMoney(m.paid, currency)}</span>
+                        <span className="figures font-bold">{formatMoney(m.paid)}</span>
                       </div>
                     </div>
                   );
@@ -141,20 +136,20 @@ export function RevenueChart({ data }: { data: MonthlyRevenue }) {
       {/* Vue tableau : les mêmes chiffres, lisibles par les lecteurs d'écran */}
       <details className="mt-5 text-sm">
         <summary className="cursor-pointer font-semibold text-pencil hover:text-graphite">
-          Voir le tableau
+          {t.chart.showTable}
         </summary>
         <table className="ledger ledger-flush mt-3">
           <thead>
             <tr>
-              <th>Mois</th>
-              <th className="text-right">Encaissé</th>
+              <th>{t.chart.month}</th>
+              <th className="text-right">{t.chart.paid}</th>
             </tr>
           </thead>
           <tbody>
             {months.map((m) => (
               <tr key={m.month}>
                 <td className="capitalize">{monthLabel(m.month, true)}</td>
-                <td className="figures text-right">{formatMoney(m.paid, currency)}</td>
+                <td className="figures text-right">{formatMoney(m.paid)}</td>
               </tr>
             ))}
           </tbody>

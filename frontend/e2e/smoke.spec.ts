@@ -35,3 +35,10 @@ test("une facture publique inconnue affiche un message clair", async ({ page }) 
   await page.goto(`/i/${"0".repeat(48)}`);
   await expect(page.getByText(/introuvable/i)).toBeVisible();
 });
+
+test("le sélecteur de langue passe l'interface en anglais", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "EN" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome back");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});

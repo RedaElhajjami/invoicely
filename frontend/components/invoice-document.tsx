@@ -1,6 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
 
-import { formatMoney } from "@/lib/money";
+import { useFormat, useT } from "@/lib/i18n/provider";
 import type { InvoiceStatus, PublicInvoice } from "@/lib/types";
 
 /** Champs communs à une facture privée (Invoice) et publique (PublicInvoice). */
@@ -20,10 +22,6 @@ export type DocumentInvoice = {
   issuer?: PublicInvoice["issuer"];
 };
 
-function longDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-}
-
 /**
  * La facture telle qu'une feuille de papier : utilisée dans l'app et sur la page publique.
  * Le total est surligné tant qu'il reste à encaisser ; un tampon marque les factures payées.
@@ -35,7 +33,10 @@ export function InvoiceDocument({
   invoice: DocumentInvoice;
   footer?: ReactNode;
 }) {
-  const money = (cents: number) => formatMoney(cents, invoice.currency);
+  const t = useT();
+  const f = useFormat();
+  const money = (cents: number) => f.money(cents, invoice.currency);
+  const longDate = (iso: string) => f.date(iso, "long");
   const tax = invoice.total - (invoice.subtotal - invoice.discount);
   const toCollect = invoice.status === "sent" || invoice.status === "overdue";
   const issuer = invoice.issuer;
@@ -54,24 +55,24 @@ export function InvoiceDocument({
           {issuer?.address && <p className="whitespace-pre-line text-pencil">{issuer.address}</p>}
         </div>
         <div className="sm:text-right">
-          <p className="text-pencil">Facture</p>
+          <p className="text-pencil">{t.document.invoice}</p>
           <h1 className="figures text-3xl font-black tracking-[-0.03em]">{invoice.number}</h1>
         </div>
       </header>
 
       <dl className="mt-10 grid gap-6 border-y border-rule py-5 sm:grid-cols-3">
         <div>
-          <dt className="text-pencil">Facturé à</dt>
-          <dd className="mt-1 font-semibold">{invoice.client?.name ?? "Client supprimé"}</dd>
+          <dt className="text-pencil">{t.document.billedTo}</dt>
+          <dd className="mt-1 font-semibold">{invoice.client?.name ?? t.common.deletedClient}</dd>
           {invoice.client?.company && <dd>{invoice.client.company}</dd>}
           {invoice.client?.email && <dd className="text-pencil">{invoice.client.email}</dd>}
         </div>
         <div>
-          <dt className="text-pencil">Émise le</dt>
+          <dt className="text-pencil">{t.document.issuedOn}</dt>
           <dd className="figures mt-1 font-semibold">{longDate(invoice.issue_date)}</dd>
         </div>
         <div>
-          <dt className="text-pencil">À payer avant le</dt>
+          <dt className="text-pencil">{t.document.dueBy}</dt>
           <dd
             className={`figures mt-1 font-semibold ${invoice.status === "overdue" ? "text-overdue" : ""}`}
           >
@@ -84,10 +85,10 @@ export function InvoiceDocument({
         <table className="ledger ledger-flush">
           <thead>
             <tr>
-              <th>Description</th>
-              <th className="hidden text-right sm:table-cell">Qté</th>
-              <th className="hidden text-right sm:table-cell">Prix unitaire</th>
-              <th className="text-right">Montant</th>
+              <th>{t.invoiceForm.description}</th>
+              <th className="hidden text-right sm:table-cell">{t.document.qty}</th>
+              <th className="hidden text-right sm:table-cell">{t.invoiceForm.unitPrice}</th>
+              <th className="text-right">{t.invoiceForm.amount}</th>
             </tr>
           </thead>
           <tbody className="figures">
@@ -96,11 +97,11 @@ export function InvoiceDocument({
                 <td>
                   {item.description}
                   <span className="block text-pencil sm:hidden">
-                    {Number(item.quantity).toLocaleString("fr-FR")} × {money(item.unit_price)}
+                    {f.number(Number(item.quantity))} × {money(item.unit_price)}
                   </span>
                 </td>
                 <td className="hidden text-right sm:table-cell">
-                  {Number(item.quantity).toLocaleString("fr-FR")}
+                  {f.number(Number(item.quantity))}
                 </td>
                 <td className="hidden text-right whitespace-nowrap sm:table-cell">
                   {money(item.unit_price)}
@@ -115,39 +116,39 @@ export function InvoiceDocument({
       <div className="relative mt-6 flex flex-col-reverse gap-8 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-h-16">
           {invoice.status === "paid" && (
-            <div className="stamp text-3xl" role="img" aria-label="Facture payée">
-              Payée
+            <div className="stamp text-3xl" role="img" aria-label={t.document.paidLabel}>
+              {t.document.paidStamp}
               {invoice.paid_at && (
                 <span className="mt-1 text-[0.4em] font-bold tracking-normal">
-                  le {longDate(invoice.paid_at)}
+                  {t.document.paidOn(longDate(invoice.paid_at))}
                 </span>
               )}
             </div>
           )}
           {invoice.status === "cancelled" && (
-            <div className="stamp text-3xl text-pencil" role="img" aria-label="Facture annulée">
-              Annulée
+            <div className="stamp text-3xl text-pencil" role="img" aria-label={t.document.cancelledLabel}>
+              {t.document.cancelledStamp}
             </div>
           )}
         </div>
 
         <dl className="figures w-full space-y-2 sm:max-w-72">
           <div className="flex justify-between">
-            <dt className="text-pencil">Sous-total</dt>
+            <dt className="text-pencil">{t.invoiceForm.subtotal}</dt>
             <dd>{money(invoice.subtotal)}</dd>
           </div>
           {invoice.discount > 0 && (
             <div className="flex justify-between">
-              <dt className="text-pencil">Remise</dt>
+              <dt className="text-pencil">{t.invoiceForm.discount}</dt>
               <dd>− {money(invoice.discount)}</dd>
             </div>
           )}
           <div className="flex justify-between">
-            <dt className="text-pencil">TVA {(invoice.tax_rate / 100).toLocaleString("fr-FR")} %</dt>
+            <dt className="text-pencil">{t.document.vat(f.number(invoice.tax_rate / 100))}</dt>
             <dd>{money(tax)}</dd>
           </div>
           <div className="flex items-baseline justify-between border-t border-graphite pt-3">
-            <dt className="font-semibold">{toCollect ? "Total à payer" : "Total"}</dt>
+            <dt className="font-semibold">{toCollect ? t.document.totalDue : t.common.total}</dt>
             <dd className="text-2xl font-black tracking-tight">
               <span className={toCollect ? "highlight" : ""}>{money(invoice.total)}</span>
             </dd>

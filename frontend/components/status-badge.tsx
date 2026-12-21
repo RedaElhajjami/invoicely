@@ -1,25 +1,24 @@
+"use client";
+
+import { useT } from "@/lib/i18n/provider";
 import type { InvoiceStatus } from "@/lib/types";
 
-const STYLES: Record<InvoiceStatus, { label: string; className: string }> = {
-  draft: { label: "Brouillon", className: "border-rule text-pencil bg-sheet" },
-  sent: { label: "Envoyée", className: "border-ink/30 text-ink bg-ink-wash" },
-  paid: { label: "Payée", className: "border-paid/30 text-paid bg-paid-wash" },
-  overdue: { label: "En retard", className: "border-overdue/30 text-overdue bg-overdue-wash" },
-  cancelled: { label: "Annulée", className: "border-rule text-pencil/70 bg-paper line-through" },
+export const STATUS_STYLES: Record<InvoiceStatus, string> = {
+  draft: "border-rule text-pencil bg-sheet",
+  sent: "border-ink/30 text-ink bg-ink-wash",
+  paid: "border-paid/30 text-paid bg-paid-wash",
+  overdue: "border-overdue/30 text-overdue bg-overdue-wash",
+  cancelled: "border-rule text-pencil/70 bg-paper line-through",
 };
 
-export const STATUS_LABELS = Object.fromEntries(
-  Object.entries(STYLES).map(([key, value]) => [key, value.label]),
-) as Record<InvoiceStatus, string>;
-
 export function StatusBadge({ status }: { status: InvoiceStatus }) {
-  const style = STYLES[status];
+  const t = useT();
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${style.className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLES[status]}`}
     >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-      {style.label}
+      {t.status[status]}
     </span>
   );
 }

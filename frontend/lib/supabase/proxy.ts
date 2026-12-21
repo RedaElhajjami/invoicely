@@ -8,9 +8,13 @@ function isPublic(pathname: string): boolean {
   return pathname === "/" || PUBLIC_PATHS.some((p) => pathname.startsWith(p));
 }
 
-// Rafraîchit la session Supabase à chaque requête et protège les pages privées
-export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request });
+/**
+ * Rafraîchit la session Supabase à chaque requête et protège les pages privées.
+ * `rewriteTo` : la page à afficher en interne (ex. /fr/dashboard pour l'URL /dashboard).
+ */
+export async function updateSession(request: NextRequest, rewriteTo: URL) {
+  const pass = () => NextResponse.rewrite(rewriteTo, { request });
+  let response = pass();
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -22,7 +26,7 @@ export async function updateSession(request: NextRequest) {
         },
         setAll(cookiesToSet, headers) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = pass();
           cookiesToSet.forEach(({ name, value, options }) =>
             response.cookies.set(name, value, options),
           );
