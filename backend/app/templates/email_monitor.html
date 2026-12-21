@@ -1,0 +1,16 @@
+<div style="font-family: Arial, sans-serif; max-width: 520px; margin: auto; color: #111">
+  {% if event == "down" %}
+  <p>Le site <strong>{{ name }}</strong> ne répond plus.</p>
+  <p style="color:#b3261e">{{ error or "Le serveur ne répond pas." }}</p>
+  {% else %}
+  <p>Bonne nouvelle : le site <strong>{{ name }}</strong> est de nouveau en ligne
+     {% if response_ms is not none %}(réponse en {{ response_ms }} ms){% endif %}.</p>
+  {% endif %}
+  <p><a href="{{ url }}" style="color:#0d5c63">{{ url }}</a></p>
+  <p style="margin: 28px 0">
+    <a href="{{ link }}" style="background:#0d5c63;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none">
+      Voir mes sites
+    </a>
+  </p>
+  <p style="color:#666;font-size:13px">Alerte envoyée par la surveillance des sites d'Invoicely.</p>
+</div>

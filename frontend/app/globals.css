@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
 /*
- * Invoicely : identité visuelle « encre et papier ».
+ * Invoicely : identité visuelle « encre et papier », version 2 (décembre 2026).
+ * - night : le menu latéral, pétrole très foncé ; le surligneur y marque la page active
+ * - Titres et grands chiffres en Bricolage Grotesque (étroite), texte en Schibsted Grotesk
  * - paper : le bureau (fond de l'app)       - sheet : la feuille (surfaces)
  * - graphite / pencil : texte fort / texte discret
  * - rule : les lignes de réglure            - ink : l'encre pétrole (actions, liens)
@@ -9,7 +11,10 @@
  * - paid / overdue : tampons de statut
  */
 @theme {
-  --color-paper: #eef1f4;
+  --color-paper: #f1f4f2;
+  --color-night: #0b3236;
+  --color-night-text: #a9c6c3;
+  --color-night-muted: #6f9792;
   --color-sheet: #ffffff;
   --color-graphite: #1c2430;
   --color-pencil: #677180;
@@ -24,6 +29,7 @@
   --color-overdue-wash: #fbe9e7;
 
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-schibsted), ui-sans-serif, sans-serif;
 
   --shadow-sheet: 0 1px 1px rgb(28 36 48 / 0.04), 0 2px 4px rgb(28 36 48 / 0.04),
     0 12px 32px -8px rgb(28 36 48 / 0.12);
@@ -55,17 +61,26 @@
 @layer components {
   /* Titres de page : gras serré, c'est la voix de l'app */
   .page-title {
-    font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" 85;
+    font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  /* Police d'affichage étroite : grands titres et grands chiffres */
+  .display {
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" 85;
+    letter-spacing: -0.015em;
   }
 
   /* Une feuille : surface blanche sans ombre, bordée d'une réglure */
   .sheet {
     background: var(--color-sheet);
     border: 1px solid var(--color-rule);
-    border-radius: 4px;
+    border-radius: 14px;
   }
 
   /* Le document (facture) : seule surface « posée » sur le bureau, avec une ombre */
@@ -83,7 +98,7 @@
     gap: 0.5rem;
     min-height: 2.5rem;
     padding: 0 1rem;
-    border-radius: 6px;
+    border-radius: 8px;
     border: 1px solid transparent;
     font-size: 0.875rem;
     font-weight: 600;
@@ -243,6 +258,13 @@
     opacity: 0.9;
   }
 
+  /* Squelette de chargement : la forme du contenu à venir, en gris de réglure */
+  .skeleton {
+    display: block;
+    border-radius: 4px;
+    background: var(--color-rule);
+  }
+
   .error-text {
     font-size: 0.875rem;
     color: var(--color-overdue);
@@ -250,6 +272,27 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Un reflet passe sur les squelettes : on voit que ça charge */
+  .skeleton {
+    background: linear-gradient(
+        100deg,
+        transparent 30%,
+        rgb(255 255 255 / 0.65) 50%,
+        transparent 70%
+      )
+      var(--color-rule);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  }
+  @keyframes skeleton-shimmer {
+    from {
+      background-position: 150% 0;
+    }
+    to {
+      background-position: -50% 0;
+    }
+  }
+
   .stamp-in {
     animation: stamp-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3) 700ms both;
   }

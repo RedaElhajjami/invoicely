@@ -44,14 +44,17 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 }
 
 /** Télécharge un fichier protégé (ex. PDF) et l'ouvre dans un nouvel onglet. */
-export async function openProtectedFile(path: string): Promise<void> {
+export async function openProtectedFile(
+  path: string,
+  errorMessage = "Téléchargement impossible",
+): Promise<void> {
   const { data } = await createClient().auth.getSession();
   const token = data.session?.access_token;
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!res.ok) {
-    throw new ApiError(res.status, "Téléchargement impossible");
+    throw new ApiError(res.status, errorMessage);
   }
   const url = URL.createObjectURL(await res.blob());
   window.open(url, "_blank");

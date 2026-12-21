@@ -26,6 +26,10 @@ class Email:
     attachments: list[Attachment] = field(default_factory=list)
 
 
+class EmailError(Exception):
+    """Resend a refusé l'email. Le message vient de Resend (ex. domaine non vérifié)."""
+
+
 class EmailSender:
     def __init__(self, api_key: str, sender: str) -> None:
         self.api_key = api_key
@@ -51,7 +55,13 @@ class EmailSender:
             },
             timeout=15,
         )
-        res.raise_for_status()
+        if res.status_code >= 400:
+            try:
+                detail = res.json().get("message") or res.text
+            except ValueError:
+                detail = res.text
+            print(f"[email] refusé par Resend ({res.status_code}) : {detail}", flush=True)
+            raise EmailError(detail)
 
 
 def get_email_sender() -> EmailSender:

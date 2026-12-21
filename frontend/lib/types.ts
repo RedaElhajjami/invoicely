@@ -37,6 +37,7 @@ export type InvoiceSummary = {
   due_date: string;
   currency: string;
   total: number; // centimes
+  paid_at: string | null;
   created_at: string;
   client: ClientSummary | null;
 };
@@ -47,7 +48,6 @@ export type Invoice = InvoiceSummary & {
   tax_rate: number; // points de base : 2000 = 20 %
   discount: number;
   public_token: string;
-  paid_at: string | null;
   items: InvoiceItem[];
 };
 
@@ -92,8 +92,110 @@ export type CurrencyTotals = {
   overdue: number;
 };
 
+export type MonthlyRevenue = {
+  currency: string;
+  months: { month: string; paid: number }[]; // "2026-12", centimes ; 12 derniers mois
+};
+
 export type DashboardStats = {
   totals: CurrencyTotals[];
   counts: Record<InvoiceStatus, number>;
   recent: InvoiceSummary[];
+  monthly: MonthlyRevenue[];
 };
+
+export type Profile = {
+  id: string;
+  full_name: string | null;
+  company: string | null;
+  address: string | null;
+  logo_url: string | null;
+  currency: string;
+  hourly_rate: number; // centimes par heure
+};
+
+export type ProfileInput = Partial<
+  Pick<Profile, "full_name" | "company" | "address" | "currency" | "hourly_rate">
+>;
+
+// ---------- GitHub ----------
+
+export type GitHubStatus = { configured: boolean; connected: boolean; login: string | null };
+
+export type GitHubRepo = { full_name: string; private: boolean; pushed_at: string | null };
+
+export type SuggestedCommit = { sha: string; message: string; authored_at: string; url: string };
+
+export type TimeSuggestion = {
+  description: string;
+  hours: string; // ex. "1.25" (arrondi au quart d'heure)
+  minutes: number;
+  pr_url: string | null;
+  commits: SuggestedCommit[];
+};
+
+export type TimeSuggestions = {
+  repo: string;
+  login: string;
+  since: string;
+  until: string;
+  hourly_rate: number; // centimes
+  total_hours: string;
+  items: TimeSuggestion[];
+};
+
+// ---------- Surveillance des sites ----------
+
+export type MonitorStatus = "unknown" | "up" | "down";
+
+export type MonitorCheck = {
+  checked_at: string;
+  is_up: boolean;
+  status_code: number | null;
+  response_ms: number | null;
+  error: string | null;
+};
+
+export type Monitor = {
+  id: string;
+  name: string;
+  url: string;
+  client: { id: string; name: string } | null;
+  is_active: boolean;
+  status: MonitorStatus;
+  last_checked_at: string | null;
+  last_status_code: number | null;
+  last_response_ms: number | null;
+  last_error: string | null;
+  status_changed_at: string | null;
+  created_at: string;
+  recent_checks: MonitorCheck[]; // la plus récente en premier
+  uptime_percent: number | null;
+};
+
+export type MonitorInput = { name: string; url: string; client_id: string | null };
+
+// ---------- Projets (Kanban) ----------
+
+export type TaskStatus = "todo" | "in_progress" | "done";
+
+export type Task = {
+  id: string;
+  client_id: string;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  position: number;
+  github_issue_url: string | null;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type TaskInput = {
+  title: string;
+  description: string | null;
+  github_issue_url: string | null;
+};
+
+export type GitHubIssue = { number: number; title: string; html_url: string; updated_at: string | null };

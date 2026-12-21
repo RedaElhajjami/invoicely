@@ -77,6 +77,7 @@ class InvoiceSummary(BaseModel):
     due_date: date
     currency: str
     total: int
+    paid_at: datetime | None = None
     created_at: datetime
     client: ClientSummary | None = None
 
@@ -87,7 +88,6 @@ class InvoiceOut(InvoiceSummary):
     tax_rate: int
     discount: int
     public_token: str
-    paid_at: datetime | None = None
     items: list[InvoiceItemOut] = []
 
 
@@ -136,7 +136,18 @@ class CurrencyTotals(BaseModel):
     overdue: int
 
 
+class MonthPaid(BaseModel):
+    month: str  # "2026-12"
+    paid: int  # centimes
+
+
+class MonthlyRevenue(BaseModel):
+    currency: str
+    months: list[MonthPaid]  # 12 derniers mois, du plus ancien au plus récent
+
+
 class DashboardStats(BaseModel):
     totals: list[CurrencyTotals]
     counts: dict[str, int]
     recent: list[InvoiceSummary]
+    monthly: list[MonthlyRevenue] = []

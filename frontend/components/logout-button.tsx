@@ -2,10 +2,13 @@
 
 import { useRouter } from "next/navigation";
 
+import { LogoutIcon } from "@/components/icons";
+import { useT } from "@/lib/i18n/provider";
 import { createClient } from "@/lib/supabase/client";
 
 export function LogoutButton() {
   const router = useRouter();
+  const t = useT();
 
   async function logout() {
     await createClient().auth.signOut();
@@ -14,8 +17,12 @@ export function LogoutButton() {
   }
 
   return (
-    <button onClick={logout} className="btn btn-quiet btn-sm">
-      Se déconnecter
+    <button
+      onClick={logout}
+      className="inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap text-night-text transition-colors hover:text-white"
+    >
+      <LogoutIcon size={16} />
+      {t.nav.logout}
     </button>
   );
 }
