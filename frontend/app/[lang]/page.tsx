@@ -30,7 +30,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       <main className="flex-1">
         {/* La promesse, et une journée de dev qui se remplit toute seule */}
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-14 px-6 pt-8 pb-24 lg:grid-cols-[1.1fr_1fr] lg:pt-14">
+        <section className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-14 px-6 pt-8 pb-24 lg:grid-cols-[1.1fr_1fr] lg:pt-14">
           <div className="max-w-xl">
             <AudienceRotator />
             <h1 className="display mt-6 text-[clamp(3rem,1.6rem+5.2vw,5.5rem)] leading-[0.92] font-bold">
@@ -77,7 +77,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <h2 className="display max-w-2xl text-4xl font-bold text-white sm:text-5xl">{t.home.pillarsTitle}</h2>
               <p className="mt-4 max-w-xl text-lg">{t.home.pillarsIntro}</p>
             </Reveal>
-            <div className="mt-14 grid gap-10 lg:grid-cols-3 lg:gap-12">
+            <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-3 lg:gap-12">
               {t.home.pillars.map((pillar, i) => (
                 <Reveal key={pillar.title} delay={i * 120} className="border-t-2 border-highlighter pt-6">
                   <h3 className="display text-3xl font-bold text-white">{pillar.title}</h3>
@@ -97,7 +97,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </section>
 
         {/* Les factures : une fonction parmi d'autres, pour les freelances */}
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-14 px-6 py-24 lg:grid-cols-[1fr_1fr]">
+        <section className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-14 px-6 py-24 lg:grid-cols-[1fr_1fr]">
           <Reveal className="order-2 mx-auto w-full max-w-md lg:order-1">
             <div className="relative -rotate-1">
               <SampleInvoice compact />
@@ -125,7 +125,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <h2 className="display text-4xl font-bold sm:text-5xl">{t.home.pricingTitle}</h2>
             <p className="mt-4 max-w-xl text-lg text-pencil">{t.home.pricingIntro}</p>
           </Reveal>
-          <div className="mt-12 grid items-stretch gap-5 lg:grid-cols-3">
+          <div className="mt-12 grid grid-cols-[minmax(0,1fr)] items-stretch gap-5 lg:grid-cols-3">
             {t.home.plans.map((plan, i) => {
               const best = plan.id === "year";
               return (

@@ -47,7 +47,7 @@ export function ModeTabs() {
         id="mode-panel"
         role="tabpanel"
         aria-labelledby={`mode-tab-${mode.id}`}
-        className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-start"
+        className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-start"
       >
         {/* La clé change avec le mode : le panneau rejoue son entrée */}
         <p key={`text-${mode.id}`} className="tab-in display text-3xl leading-tight font-bold sm:text-4xl">
