@@ -22,7 +22,7 @@ export function ModeTabs() {
 
   return (
     <div className="mt-10">
-      <div role="tablist" aria-label={t.home.modesTitle} className="inline-flex flex-wrap gap-1 rounded-full border border-rule bg-sheet p-1">
+      <div role="tablist" aria-label={t.home.modesTitle} className="grid grid-cols-3 gap-1 rounded-full border border-rule bg-sheet p-1 sm:inline-flex">
         {modes.map((m, i) => (
           <button
             key={m.id}
@@ -34,7 +34,7 @@ export function ModeTabs() {
             tabIndex={i === active ? 0 : -1}
             onClick={() => setActive(i)}
             onKeyDown={onKeyDown}
-            className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:px-5 ${
+            className={`rounded-full px-2 py-2 text-[0.8125rem] font-semibold whitespace-nowrap transition-colors sm:px-5 sm:text-sm ${
               i === active ? "bg-night text-white" : "text-pencil hover:text-graphite"
             }`}
           >

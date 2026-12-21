@@ -54,7 +54,7 @@ export function JsonTool() {
           </label>
         )}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <CodeArea label={t.tools.input} value={input} onChange={(e) => setInput(e.target.value)} rows={14} />
         <CodeOutput label={t.tools.output}>{result?.ok ? result.text : ""}</CodeOutput>
       </div>

@@ -63,7 +63,7 @@ export default function LoginPage() {
   const isLogin = mode === "login";
 
   return (
-    <div className="grid min-h-screen flex-1 lg:grid-cols-[1fr_1.1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] min-h-screen flex-1 lg:grid-cols-[1fr_1.1fr]">
       <div className="flex flex-col px-6 py-6 sm:px-12">
         <div className="flex items-center justify-between gap-4">
           <Logo />

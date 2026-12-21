@@ -15,14 +15,14 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-5">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-5 sm:px-6">
         <Logo />
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3">
           <a href="#pricing" className="btn btn-quiet hidden sm:inline-flex">
             {t.home.pricingNav}
           </a>
           <LanguageSwitcher />
-          <Link href="/login" className="btn btn-quiet">
+          <Link href="/login" className="btn btn-quiet px-2.5 sm:px-4">
             {t.home.login}
           </Link>
         </div>

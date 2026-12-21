@@ -102,7 +102,7 @@ export function DeploysView() {
   }
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[1fr_22rem]">
       <div className="min-w-0 space-y-6">
         {error && (
           <p role="alert" className="error-text">

@@ -67,7 +67,7 @@ export function Toolbox() {
   const Panel = tool ? PANELS[tool] : null;
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[15rem_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[15rem_1fr]">
       <nav aria-label={t.tools.listLabel} className="lg:sticky lg:top-6">
         <ul className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:p-0">
           {TOOL_IDS.map((id) => {

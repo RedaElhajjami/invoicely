@@ -57,7 +57,7 @@ export function ClientsManager() {
   }
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[1fr_20rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[1fr_20rem]">
       <section aria-label={t.clients.listLabel} className="min-w-0 space-y-3">
         {error && (
           <p role="alert" className="error-text">
@@ -76,7 +76,7 @@ export function ClientsManager() {
               <thead>
                 <tr>
                   <th>{t.common.name}</th>
-                  <th>{t.common.email}</th>
+                  <th className="hidden sm:table-cell">{t.common.email}</th>
                   <th>
                     <span className="sr-only">{t.common.actions}</span>
                   </th>
@@ -103,12 +103,13 @@ export function ClientsManager() {
                           <div className="min-w-0">
                             <p className="font-semibold">{client.name}</p>
                             {client.company && <p className="text-pencil">{client.company}</p>}
+                            <p className="truncate text-pencil sm:hidden">{client.email}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="max-w-56 truncate text-pencil">{client.email}</td>
+                      <td className="hidden max-w-56 truncate text-pencil sm:table-cell">{client.email}</td>
                       <td>
-                        <div className="flex justify-end gap-1">
+                        <div className="flex flex-col items-end gap-1 sm:flex-row sm:justify-end">
                           <button
                             onClick={() => setEditingId(client.id)}
                             className="btn btn-quiet btn-sm"

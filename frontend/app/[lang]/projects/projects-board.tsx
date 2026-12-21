@@ -390,7 +390,7 @@ export function ProjectsBoard() {
         {tasks === null ? (
           <BoardSkeleton columnsOnly />
         ) : (
-          <div className="grid items-start gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 md:grid-cols-3">
             {COLUMNS.map(({ status }) => {
               const column = columnOf(tasks, status);
               const over = dropTarget?.status === status;

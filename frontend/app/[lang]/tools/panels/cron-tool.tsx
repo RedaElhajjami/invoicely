@@ -56,7 +56,7 @@ export function CronTool() {
       )}
 
       {result.ok ? (
-        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[1.4fr_1fr]">
           <p className="display text-3xl leading-tight font-bold text-balance">{result.text}</p>
           <div>
             <h3 className="mb-2 text-sm font-semibold">{t.tools.cron.next}</h3>

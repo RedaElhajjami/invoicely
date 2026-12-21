@@ -168,7 +168,7 @@ function Report({ report, period }: { report: ActivityReport; period: Period }) 
           {t.activity.emptyText}
         </EmptyState>
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[1fr_20rem]">
           <div className="space-y-6">
             {report.repos.map((repo) => (
               <RepoCard key={repo.repo} repo={repo} />

@@ -42,7 +42,7 @@ export function GitGuide() {
   }, []);
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[13rem_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[13rem_1fr]">
       <nav aria-label={t.git.chaptersLabel} className="hidden lg:sticky lg:top-6 lg:block">
         <ul className="space-y-0.5 border-l border-rule">
           {GIT_CHAPTERS.map((chapter) => (

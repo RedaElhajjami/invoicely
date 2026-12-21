@@ -84,7 +84,7 @@ export function SkeletonStats() {
   const t = useT();
   return (
     <Loading label={t.skeleton.figures} className="space-y-10">
-      <div className="grid gap-px overflow-hidden rounded border border-rule bg-rule sm:grid-cols-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-px overflow-hidden rounded border border-rule bg-rule sm:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="space-y-3 bg-sheet p-5">
             <Skeleton className="h-3 w-20" />
@@ -150,7 +150,7 @@ export function SkeletonForm({ label }: { label?: string }) {
   const t = useT();
   return (
     <Loading label={label ?? t.invoiceForm.loadingForm} className="sheet space-y-6 p-6">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => (
           <div key={i} className="space-y-2">
             <Skeleton className="h-3 w-20" />

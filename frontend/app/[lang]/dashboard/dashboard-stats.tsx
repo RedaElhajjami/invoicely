@@ -110,7 +110,7 @@ export function DashboardStatsView() {
         ))}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-3">
         <Summary href="/sites" Icon={GlobeIcon} tone={extras?.sitesDown ? "bg-overdue" : "bg-paid"}>
           {extras &&
             (extras.sites === 0 ? (

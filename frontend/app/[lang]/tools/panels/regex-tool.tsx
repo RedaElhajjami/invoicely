@@ -88,7 +88,7 @@ export function RegexTool() {
         </fieldset>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <CodeArea label={t.tools.regex.text} value={text} onChange={(e) => setText(e.target.value)} rows={8} />
         <div className="space-y-1.5">
           <p className="text-[0.8125rem] font-semibold">{t.tools.output}</p>

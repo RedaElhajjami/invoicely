@@ -18,7 +18,7 @@ export default async function SettingsPage({ params }: PageProps<"/[lang]/settin
           title={t.settings.title}
           description={t.settings.description}
         />
-        <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[1fr_22rem]">
           <div className="space-y-8">
             <AccountModeSettings />
             <ProfileForm />

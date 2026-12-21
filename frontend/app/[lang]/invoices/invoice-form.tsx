@@ -138,13 +138,13 @@ export function InvoiceForm({ initial }: { initial?: Invoice }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid items-start gap-8 lg:grid-cols-[1fr_19rem]">
+    <form onSubmit={handleSubmit} className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[1fr_19rem]">
       <div className="min-w-0 space-y-8">
         <section aria-labelledby="invoice-info" className="sheet p-6">
           <h2 id="invoice-info" className="mb-5 text-lg font-bold">
             {t.invoiceForm.info}
           </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
             <label className="field sm:col-span-2">
               {t.common.client}
               <select
@@ -204,7 +204,7 @@ export function InvoiceForm({ initial }: { initial?: Invoice }) {
             {rows.map((row, index) => (
               <div
                 key={index}
-                className="grid grid-cols-[1fr_1fr_2rem] items-center gap-3 py-3 sm:grid-cols-[1fr_5.5rem_8rem_7.5rem_2rem]"
+                className="grid grid-cols-[minmax(0,1fr)] grid-cols-[1fr_1fr_2rem] items-center gap-3 py-3 sm:grid-cols-[1fr_5.5rem_8rem_7.5rem_2rem]"
               >
                 <input
                   aria-label={t.invoiceForm.lineField(index + 1, t.invoiceForm.description)}

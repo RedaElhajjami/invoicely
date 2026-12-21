@@ -56,7 +56,7 @@ export function JwtTool() {
               </span>
             )}
           </div>
-          <div className="grid gap-4 lg:grid-cols-[1fr_2fr]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[1fr_2fr]">
             <CodeOutput label={t.tools.jwt.header}>{JSON.stringify(decoded.header, null, 2)}</CodeOutput>
             <CodeOutput label={t.tools.jwt.payload}>{JSON.stringify(decoded.payload, null, 2)}</CodeOutput>
           </div>

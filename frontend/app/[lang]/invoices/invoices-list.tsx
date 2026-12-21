@@ -91,9 +91,9 @@ export function InvoicesList() {
             <thead>
               <tr>
                 <th>{t.invoices.number}</th>
-                <th>{t.common.client}</th>
-                <th>{t.invoices.due}</th>
-                <th>{t.invoices.status}</th>
+                <th className="hidden sm:table-cell">{t.common.client}</th>
+                <th className="hidden sm:table-cell">{t.invoices.due}</th>
+                <th className="hidden sm:table-cell">{t.invoices.status}</th>
                 <th className="text-right">{t.common.total}</th>
               </tr>
             </thead>
@@ -104,19 +104,33 @@ export function InvoicesList() {
                     {/* Le lien couvre toute la ligne */}
                     <Link
                       href={`/invoices/${inv.id}`}
-                      className="figures font-bold after:absolute after:inset-0 hover:text-ink"
+                      className="figures font-bold whitespace-nowrap after:absolute after:inset-0 hover:text-ink"
                     >
                       {inv.number}
                     </Link>
+                    {/* Mobile : client, statut et échéance sous le numéro (colonnes cachées) */}
+                    <div className="mt-1 space-y-1.5 sm:hidden">
+                      <p className="text-pencil">{inv.client?.name ?? t.common.deletedClient}</p>
+                      <p className="flex flex-wrap items-center gap-2">
+                        <StatusBadge status={inv.status} />
+                        <span
+                          className={`figures text-xs ${
+                            inv.status === "overdue" ? "font-semibold text-overdue" : "text-pencil"
+                          }`}
+                        >
+                          {f.date(inv.due_date)}
+                        </span>
+                      </p>
+                    </div>
                   </td>
-                  <td>
+                  <td className="hidden sm:table-cell">
                     <span className="flex items-center gap-3">
                       <Avatar name={inv.client?.name ?? "?"} size="sm" />
                       {inv.client?.name ?? <span className="text-pencil">{t.common.deletedClient}</span>}
                     </span>
                   </td>
                   <td
-                    className={`figures whitespace-nowrap ${
+                    className={`figures hidden whitespace-nowrap sm:table-cell ${
                       inv.status === "overdue" ? "font-semibold text-overdue" : "text-pencil"
                     }`}
                   >
@@ -127,10 +141,10 @@ export function InvoicesList() {
                       </span>
                     )}
                   </td>
-                  <td>
+                  <td className="hidden sm:table-cell">
                     <StatusBadge status={inv.status} />
                   </td>
-                  <td className="figures text-right font-semibold whitespace-nowrap">
+                  <td className="figures text-right align-top font-semibold whitespace-nowrap sm:align-middle">
                     {f.money(inv.total, inv.currency)}
                   </td>
                 </tr>

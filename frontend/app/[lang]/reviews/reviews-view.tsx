@@ -60,7 +60,7 @@ export function ReviewsView() {
       {report && <GitHubNotice github={report.github} />}
 
       {!report && loading ? (
-        <div role="status" aria-label={t.reviews.loading} className="grid gap-6 lg:grid-cols-2">
+        <div role="status" aria-label={t.reviews.loading} className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
           {[0, 1].map((i) => (
             <div key={i} className="sheet space-y-4 p-5">
               <Skeleton className="h-6 w-48" />

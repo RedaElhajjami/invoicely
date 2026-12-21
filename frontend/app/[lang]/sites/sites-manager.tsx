@@ -85,7 +85,7 @@ export function SitesManager() {
   const downCount = monitors.filter((m) => m.is_active && m.status === "down").length;
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[1fr_20rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[1fr_20rem]">
       <section aria-label={t.sites.listLabel} className="min-w-0 space-y-3">
         {error && (
           <p role="alert" className="error-text">

@@ -9,7 +9,7 @@ import { COLUMNS } from "./board-utils";
 export function BoardSkeleton({ columnsOnly = false }: { columnsOnly?: boolean }) {
   const t = useT();
   const columns = (
-    <div className="grid items-start gap-4 md:grid-cols-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 md:grid-cols-3">
       {COLUMNS.map(({ status }, c) => (
         <div key={status} className="min-h-48 space-y-2 rounded border border-rule bg-paper p-3">
           <p className="mb-3 px-1 text-sm font-bold text-pencil">{t.projects.columns[status]}</p>

@@ -328,6 +328,16 @@
   .tab-in {
     animation: tab-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
+  /* Menu mobile : le panneau monte depuis la barre d'onglets */
+  .sheet-up {
+    animation: sheet-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@keyframes sheet-up {
+  from {
+    opacity: 0.6;
+    transform: translateY(100%);
+  }
 }
 @keyframes tab-in {
   from {

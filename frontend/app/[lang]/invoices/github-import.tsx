@@ -173,7 +173,7 @@ export function GitHubImport({
 
       {status?.connected && (
         <>
-          <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[1fr_12rem]">
             <label className="field">
               {t.github.repo}
               <select value={repo} onChange={(e) => setRepo(e.target.value)} className="input">

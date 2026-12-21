@@ -35,7 +35,7 @@ export function DiffTool() {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <CodeArea label={t.tools.diff.before} value={before} onChange={(e) => setBefore(e.target.value)} rows={8} />
         <CodeArea label={t.tools.diff.after} value={after} onChange={(e) => setAfter(e.target.value)} rows={8} />
       </div>

@@ -104,7 +104,10 @@ export function RevenueChart({ data }: { data: MonthlyRevenue }) {
                       )}
                       <div
                         role="tooltip"
-                        className="pointer-events-none invisible absolute z-10 whitespace-nowrap rounded-md border border-rule bg-sheet px-3 py-2 text-sm shadow-sheet group-hover:visible group-focus-visible:visible"
+                        className={`pointer-events-none invisible absolute z-10 whitespace-nowrap rounded-md ${
+                          // Bords du graphique : l'infobulle reste dans l'écran (mobile)
+                          i < 2 ? "left-0" : i > 9 ? "right-0" : ""
+                        } border border-rule bg-sheet px-3 py-2 text-sm shadow-sheet group-hover:visible group-focus-visible:visible`}
                         style={{ bottom: `calc(${height}% + 8px)` }}
                       >
                         <span className="block text-xs text-pencil">{monthLabel(m.month, true)}</span>
