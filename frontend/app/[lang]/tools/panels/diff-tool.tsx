@@ -8,7 +8,7 @@ import { diffLines } from "@/lib/tools/diff";
 import { CodeArea, Verdict } from "./shared";
 
 const BEFORE = "NEXT_PUBLIC_API_URL=http://localhost:8000\nSUPABASE_URL=https://abc.supabase.co\nDEBUG=true";
-const AFTER = "NEXT_PUBLIC_API_URL=https://api.invoicely.dev\nSUPABASE_URL=https://abc.supabase.co\nSENTRY_DSN=https://sentry.io/1";
+const AFTER = "NEXT_PUBLIC_API_URL=https://api.devnest.dev\nSUPABASE_URL=https://abc.supabase.co\nSENTRY_DSN=https://sentry.io/1";
 
 const TONE = {
   same: "",

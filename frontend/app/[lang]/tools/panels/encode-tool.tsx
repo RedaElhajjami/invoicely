@@ -14,7 +14,7 @@ export function EncodeTool({ kind }: { kind: "base64" | "url" }) {
   const words = kind === "base64" ? t.tools.base64 : t.tools.url;
   const [direction, setDirection] = useState<"encode" | "decode">("encode");
   const [urlSafe, setUrlSafe] = useState(false);
-  const [input, setInput] = useState(kind === "base64" ? "Bonjour Invoicely ✓" : "nom=Reda El Hajjami&ville=Casa");
+  const [input, setInput] = useState(kind === "base64" ? "Bonjour Devnest ✓" : "nom=Reda El Hajjami&ville=Casa");
 
   const result = useMemo(() => {
     if (!input) return { ok: true, text: "" };

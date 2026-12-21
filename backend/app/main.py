@@ -19,7 +19,7 @@ from app.routers import (
     webhooks,
 )
 
-app = FastAPI(title="Invoicely API", version="0.1.0")
+app = FastAPI(title="Devnest API", version="0.1.0")
 
 # Autorise le front (Next.js) à appeler l'API depuis le navigateur
 app.add_middleware(

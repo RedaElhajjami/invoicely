@@ -26,7 +26,7 @@ export function GitHubConnection() {
     setError(null);
     try {
       const { url } = await apiFetch<{ url: string }>("/github/authorize");
-      window.location.assign(url); // page GitHub « Autoriser Invoicely »
+      window.location.assign(url); // page GitHub « Autoriser Devnest »
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setBusy(false);

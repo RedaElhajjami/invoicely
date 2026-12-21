@@ -31,7 +31,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const t = getDictionary(toLocale((await params).lang));
   return {
-    title: { default: "Invoicely", template: "%s · Invoicely" },
+    title: { default: "Devnest", template: "%s · Devnest" },
     description: t.meta.description,
   };
 }

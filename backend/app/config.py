@@ -16,7 +16,7 @@ class Settings(BaseSettings):
 
     # Emails (Resend). Vide = les emails sont affichés dans les logs au lieu d'être envoyés.
     resend_api_key: str = ""
-    email_from: str = "Invoicely <onboarding@resend.dev>"
+    email_from: str = "Devnest <onboarding@resend.dev>"
 
     # Connexion GitHub (OAuth App). Vides = fonctionnalité désactivée, l'app démarre quand même.
     github_client_id: str = ""

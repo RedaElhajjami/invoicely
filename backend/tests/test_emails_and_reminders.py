@@ -198,6 +198,6 @@ def test_resend_error_message_is_kept(monkeypatch) -> None:
 
     monkeypatch.setattr(httpx, "post", fake_post)
     with pytest.raises(EmailError, match="own email address"):
-        EmailSender("re_test", "Invoicely <onboarding@resend.dev>").send(
+        EmailSender("re_test", "Devnest <onboarding@resend.dev>").send(
             Email(to="client@test.dev", subject="s", html="<p>x</p>")
         )

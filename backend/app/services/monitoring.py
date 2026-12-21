@@ -35,7 +35,7 @@ CHECK_TIMEOUT_SECONDS = 10
 MAX_PARALLEL_CHECKS = 10
 RECENT_CHECKS = 48  # 48 x 5 min = les 4 dernières heures
 KEEP_CHECKS_DAYS = 7
-USER_AGENT = "InvoicelyMonitor/1.0 (+surveillance de disponibilite)"
+USER_AGENT = "DevnestMonitor/1.0 (+surveillance de disponibilite)"
 
 
 # ---------- 1. Vérifier un site ----------

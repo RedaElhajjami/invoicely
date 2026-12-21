@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Invoicely : identité visuelle « encre et papier », version 2 (décembre 2026).
+ * Devnest : identité visuelle « encre et papier », version 2 (décembre 2026).
  * - night : le menu latéral, pétrole très foncé ; le surligneur y marque la page active
  * - Titres et grands chiffres en Bricolage Grotesque (étroite), texte en Schibsted Grotesk
  * - paper : le bureau (fond de l'app)       - sheet : la feuille (surfaces)
@@ -312,6 +312,17 @@
 [data-mode="student"] .freelance-only,
 [data-mode="team"] .freelance-only {
   display: none !important; /* passe avant les règles du menu replié */
+}
+
+/* Un menu par mode de compte : seul celui du mode actuel s'affiche (freelance par défaut) */
+.mode-menu {
+  display: none;
+}
+:root:not([data-mode]) .mode-menu[data-for="freelancer"],
+[data-mode="freelancer"] .mode-menu[data-for="freelancer"],
+[data-mode="student"] .mode-menu[data-for="student"],
+[data-mode="team"] .mode-menu[data-for="team"] {
+  display: block;
 }
 
 /*

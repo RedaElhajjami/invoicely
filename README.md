@@ -1,4 +1,4 @@
-# Invoicely
+# Devnest
 
 Application SaaS de facturation pour freelancers : créez vos factures, envoyez-les par email, faites-les payer en ligne avec Stripe, et laissez l'app relancer automatiquement les retards.
 
@@ -16,7 +16,7 @@ Application SaaS de facturation pour freelancers : créez vos factures, envoyez-
 - **Paiement en ligne** : Stripe Checkout + webhook qui marque la facture payée.
 - **Relances automatiques** : 3 jours avant l'échéance, le jour même, puis tous les 7 jours de retard (3 au maximum).
 - **Tableau de bord** : facturé, encaissé, en attente, en retard (par devise) et dernières factures.
-- **Suivi du temps relié à GitHub** : le freelancer connecte son compte GitHub (OAuth), choisit un dépôt et une semaine, et Invoicely propose des lignes de facture toutes prêtes à partir de ses commits et pull requests (« Fix bug paiement (#7), 2 h »), qu'il ajuste avant de les ajouter.
+- **Suivi du temps relié à GitHub** : le freelancer connecte son compte GitHub (OAuth), choisit un dépôt et une semaine, et Devnest propose des lignes de facture toutes prêtes à partir de ses commits et pull requests (« Fix bug paiement (#7), 2 h »), qu'il ajuste avant de les ajouter.
 - **Surveillance des sites livrés** : le freelancer ajoute les adresses des sites de ses clients ; ils sont vérifiés toutes les 5 minutes (code HTTP, temps de réponse, historique des 4 dernières heures, % de disponibilité). Un email part quand un site tombe, puis quand il revient.
 - **Projets (Kanban)** : un tableau par client avec les colonnes À faire, En cours, Fait. Glisser-déposer (ou boutons, au clavier), et import des issues ouvertes d'un dépôt GitHub.
 

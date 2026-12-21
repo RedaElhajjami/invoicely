@@ -6,7 +6,7 @@ const plural = (n: number, one: string, many: string) => (n > 1 ? many : one);
 export const fr = {
   meta: {
     description:
-      "Créez vos factures, envoyez un lien à vos clients, faites-vous payer par carte et laissez Invoicely relancer les retards.",
+      "Créez vos factures, envoyez un lien à vos clients, faites-vous payer par carte et laissez Devnest relancer les retards.",
   },
   common: {
     save: "Enregistrer",
@@ -33,6 +33,7 @@ export const fr = {
     rateInvalid: "Taux horaire invalide (ex. 45 ou 45,50)",
   },
   nav: {
+    more: "Plus",
     git: "Guide Git",
     deploys: "Déploiements",
     tools: "Outils",
@@ -310,7 +311,7 @@ export const fr = {
     title: "GitHub",
     importTitle: "Importer le temps depuis GitHub",
     intro:
-      "Invoicely lit vos commits et vos pull requests pour proposer des lignes de facture avec le temps passé. Rien n'est jamais modifié sur GitHub.",
+      "Devnest lit vos commits et vos pull requests pour proposer des lignes de facture avec le temps passé. Rien n'est jamais modifié sur GitHub.",
     loading: "Chargement de GitHub",
     notConfigured: "La connexion GitHub n'est pas encore configurée sur le serveur.",
     connectedAs: "Connecté en tant que",
@@ -373,7 +374,7 @@ export const fr = {
   sites: {
     title: "Sites",
     description:
-      "Les sites que vous avez livrés. Invoicely les vérifie toutes les 5 minutes et vous écrit dès que l'un d'eux tombe, puis quand il revient.",
+      "Les sites que vous avez livrés. Devnest les vérifie toutes les 5 minutes et vous écrit dès que l'un d'eux tombe, puis quand il revient.",
     listLabel: "Mes sites",
     newSite: "Nouveau site",
     namePlaceholder: "Site vitrine ACME",
@@ -491,7 +492,7 @@ export const fr = {
     summaryTasks: "Tâches terminées",
     connectTitle: "Connectez GitHub pour voir vos commits",
     connectText:
-      "Invoicely lit vos commits et vos PR sur tous vos dépôts, privés compris. Vos tâches terminées s'affichent déjà.",
+      "Devnest lit vos commits et vos PR sur tous vos dépôts, privés compris. Vos tâches terminées s'affichent déjà.",
     connect: "Connecter GitHub",
     notConfigured: "La connexion GitHub n'est pas configurée sur le serveur.",
     githubError: (message: string) =>
@@ -567,7 +568,7 @@ export const fr = {
       group: (name: string) => `Groupe ${name}`,
       match: (n: number) => `Correspondance ${n}`,
       flagNames: { g: "toutes", i: "sans casse", m: "multiligne", s: "le point prend tout" },
-      sample: "Contact : reda@exemple.ma, support@invoicely.dev",
+      sample: "Contact : reda@exemple.ma, support@devnest.dev",
     },
     jwt: {
       token: "Token JWT",
@@ -679,7 +680,7 @@ export const fr = {
     serviceError: (name: string) => `${name} ne répond pas pour l'instant.`,
     connectionsTitle: "Vercel et Render",
     connectionsIntro:
-      "Collez un token pour suivre vos déploiements. Il est vérifié, puis gardé chiffré. Lecture seule : Invoicely ne déploie rien.",
+      "Collez un token pour suivre vos déploiements. Il est vérifié, puis gardé chiffré. Lecture seule : Devnest ne déploie rien.",
     providers: {
       vercel: {
         name: "Vercel",

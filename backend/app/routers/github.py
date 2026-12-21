@@ -108,7 +108,7 @@ def github_authorize(
     user: CurrentUser = Depends(get_current_user),
     crypto: TokenCrypto = Depends(get_crypto),
 ):
-    """URL de la page GitHub « Autoriser Invoicely ». Le front y redirige le navigateur."""
+    """URL de la page GitHub « Autoriser Devnest ». Le front y redirige le navigateur."""
     return AuthorizeUrl(url=authorize_url(crypto.make_state(user.id)))
 
 

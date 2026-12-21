@@ -8,7 +8,7 @@ import { jsonErrorPosition } from "@/lib/tools/codec";
 
 import { CodeArea, CodeOutput, Toggle, Verdict } from "./shared";
 
-const SAMPLE = '{"projet":"Invoicely","pages":["Activité","Revues de PR"],"en_ligne":true}';
+const SAMPLE = '{"projet":"Devnest","pages":["Activité","Revues de PR"],"en_ligne":true}';
 
 export function JsonTool() {
   const t = useT();

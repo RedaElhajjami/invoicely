@@ -7,9 +7,11 @@ import {
   ActivityIcon,
   BoardIcon,
   BranchIcon,
+  ChevronIcon,
   ClientsIcon,
   GlobeIcon,
   InvoiceIcon,
+  MoreIcon,
   PulseIcon,
   PullRequestIcon,
   RocketIcon,
@@ -22,10 +24,11 @@ import { CommandPalette, openPalette } from "@/components/command-palette";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
-import { isFreelance, useAccountMode } from "@/lib/account-mode";
+import { ACCOUNT_MODES, isFreelance, useAccountMode } from "@/lib/account-mode";
 import { apiFetch } from "@/lib/api";
 import { useT } from "@/lib/i18n/provider";
 import { isNavCollapsed, setNavCollapsed, subscribeNav } from "@/lib/nav";
+import type { AccountMode } from "@/lib/types";
 
 type NavLink = { key: NavSection; href: string; Icon: ComponentType<{ size?: number }> };
 
@@ -42,22 +45,44 @@ export type NavSection =
   | "git"
   | "settings";
 
-// Deux groupes : l'argent (factures, clients, réservé aux freelances), puis le suivi du travail
-const MONEY: NavLink[] = [
-  { key: "dashboard", href: "/dashboard", Icon: PulseIcon },
-  { key: "invoices", href: "/invoices", Icon: InvoiceIcon },
-  { key: "clients", href: "/clients", Icon: ClientsIcon },
-];
-const WORK: NavLink[] = [
-  { key: "activity", href: "/activity", Icon: ActivityIcon },
-  { key: "reviews", href: "/reviews", Icon: PullRequestIcon },
-  { key: "projects", href: "/projects", Icon: BoardIcon },
-  { key: "sites", href: "/sites", Icon: GlobeIcon },
-  { key: "deploys", href: "/deploys", Icon: RocketIcon },
-  { key: "tools", href: "/tools", Icon: ToolsIcon },
-  { key: "git", href: "/git", Icon: BranchIcon },
-  { key: "settings", href: "/settings", Icon: SettingsIcon },
-];
+const LINKS: Record<NavSection, NavLink> = {
+  dashboard: { key: "dashboard", href: "/dashboard", Icon: PulseIcon },
+  invoices: { key: "invoices", href: "/invoices", Icon: InvoiceIcon },
+  clients: { key: "clients", href: "/clients", Icon: ClientsIcon },
+  activity: { key: "activity", href: "/activity", Icon: ActivityIcon },
+  reviews: { key: "reviews", href: "/reviews", Icon: PullRequestIcon },
+  projects: { key: "projects", href: "/projects", Icon: BoardIcon },
+  sites: { key: "sites", href: "/sites", Icon: GlobeIcon },
+  deploys: { key: "deploys", href: "/deploys", Icon: RocketIcon },
+  tools: { key: "tools", href: "/tools", Icon: ToolsIcon },
+  git: { key: "git", href: "/git", Icon: BranchIcon },
+  settings: { key: "settings", href: "/settings", Icon: SettingsIcon },
+};
+
+type ModeMenu = {
+  /** Freelance : l'argent d'abord, sous son propre titre. */
+  business?: NavSection[];
+  main: NavSection[];
+  /** Le reste, rangé sous « Plus » pour garder le menu court. */
+  more: NavSection[];
+};
+
+/** Un menu par mode de compte : ce que chacun utilise tous les jours, en premier. */
+const MENUS: Record<AccountMode, ModeMenu> = {
+  freelancer: {
+    business: ["dashboard", "invoices", "clients"],
+    main: ["projects", "activity", "sites"],
+    more: ["reviews", "deploys", "tools", "git"],
+  },
+  student: {
+    main: ["projects", "activity", "git", "tools"],
+    more: ["reviews", "deploys", "sites"],
+  },
+  team: {
+    main: ["activity", "reviews", "deploys", "sites", "projects"],
+    more: ["tools", "git"],
+  },
+};
 
 /**
  * Menu de l'app : colonne sombre à gauche sur grand écran, barre en haut sur mobile.
@@ -70,11 +95,11 @@ export function AppNav({ current }: { current?: NavSection }) {
   const mode = useAccountMode();
   const waiting = useReviewCount();
 
-  function item({ key, href, Icon }: NavLink, freelanceOnly = false) {
+  function item({ key, href, Icon }: NavLink, className?: string) {
     const active = key === current;
     const badge = key === "reviews" && waiting > 0 ? waiting : 0;
     return (
-      <li key={key} className={freelanceOnly ? "freelance-only" : undefined}>
+      <li key={key} className={className}>
         <Link
           href={href}
           aria-current={active ? "page" : undefined}
@@ -137,18 +162,44 @@ export function AppNav({ current }: { current?: NavSection }) {
         </button>
       </div>
 
-      <nav aria-label={t.nav.menu} className="lg:flex-1 lg:px-3">
-        <ul className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:p-0">
-          {MONEY.map((link) => item(link, true))}
-          <li
-            aria-hidden="true"
-            className="freelance-only nav-collapse-hide hidden px-3 pt-5 pb-1.5 text-xs font-semibold text-night-muted lg:block"
-          >
-            {t.nav.work}
-          </li>
-          <li aria-hidden="true" className="freelance-only nav-divider hidden" />
-          {WORK.map((link) => item(link))}
-        </ul>
+      <nav aria-label={t.nav.menu} className="lg:flex-1 lg:overflow-y-auto lg:px-3">
+        {/* Les trois menus sont rendus ; le CSS n'affiche que celui du mode (<html data-mode>), sans clignotement */}
+        {ACCOUNT_MODES.map((m) => {
+          const menu = MENUS[m];
+          const hasCurrent = current !== undefined && menu.more.includes(current);
+          return (
+            <div key={m} className="mode-menu" data-for={m}>
+              <ul className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:p-0">
+                {menu.business && (
+                  <>
+                    {menu.business.map((key) => item(LINKS[key]))}
+                    <li
+                      aria-hidden="true"
+                      className="nav-collapse-hide hidden px-3 pt-5 pb-1.5 text-xs font-semibold text-night-muted lg:block"
+                    >
+                      {t.nav.work}
+                    </li>
+                    <li aria-hidden="true" className="nav-divider hidden" />
+                  </>
+                )}
+                {menu.main.map((key) => item(LINKS[key]))}
+                {item(LINKS.settings)}
+                {/* Mobile : la barre défile, on y met tout */}
+                {menu.more.map((key) => item(LINKS[key], "lg:hidden"))}
+                <li className="hidden lg:block">
+                  <details open={hasCurrent} className="nav-more group">
+                    <summary className="nav-link flex cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-night-muted transition-colors hover:bg-white/6 hover:text-white [&::-webkit-details-marker]:hidden">
+                      <MoreIcon size={18} />
+                      <span className="nav-label flex-1">{t.nav.more}</span>
+                      <ChevronIcon size={14} className="nav-collapse-hide transition-transform group-open:rotate-180" />
+                    </summary>
+                    <ul className="mt-1 flex flex-col gap-1">{menu.more.map((key) => item(LINKS[key]))}</ul>
+                  </details>
+                </li>
+              </ul>
+            </div>
+          );
+        })}
       </nav>
 
       <div className="nav-foot hidden flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-4 lg:flex">

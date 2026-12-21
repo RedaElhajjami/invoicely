@@ -7,7 +7,7 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 export const en: Dictionary = {
   meta: {
     description:
-      "Create invoices, send your clients a link, get paid by card and let Invoicely chase late payments.",
+      "Create invoices, send your clients a link, get paid by card and let Devnest chase late payments.",
   },
   common: {
     save: "Save",
@@ -34,6 +34,7 @@ export const en: Dictionary = {
     rateInvalid: "Invalid hourly rate (e.g. 45 or 45.50)",
   },
   nav: {
+    more: "More",
     git: "Git guide",
     deploys: "Deployments",
     tools: "Toolbox",
@@ -309,7 +310,7 @@ export const en: Dictionary = {
     title: "GitHub",
     importTitle: "Import time from GitHub",
     intro:
-      "Invoicely reads your commits and pull requests to suggest invoice lines with the time spent. Nothing is ever changed on GitHub.",
+      "Devnest reads your commits and pull requests to suggest invoice lines with the time spent. Nothing is ever changed on GitHub.",
     loading: "Loading GitHub",
     notConfigured: "The GitHub connection is not set up on the server yet.",
     connectedAs: "Connected as",
@@ -372,7 +373,7 @@ export const en: Dictionary = {
   sites: {
     title: "Sites",
     description:
-      "The sites you delivered. Invoicely checks them every 5 minutes and emails you as soon as one goes down, then when it's back.",
+      "The sites you delivered. Devnest checks them every 5 minutes and emails you as soon as one goes down, then when it's back.",
     listLabel: "My sites",
     newSite: "New site",
     namePlaceholder: "ACME landing page",
@@ -488,7 +489,7 @@ export const en: Dictionary = {
     summaryTasks: "Finished tasks",
     connectTitle: "Connect GitHub to see your commits",
     connectText:
-      "Invoicely reads your commits and PRs across all your repositories, private ones included. Your finished tasks already show.",
+      "Devnest reads your commits and PRs across all your repositories, private ones included. Your finished tasks already show.",
     connect: "Connect GitHub",
     notConfigured: "The GitHub connection is not set up on the server.",
     githubError: (message: string) => `GitHub did not answer (${message}). Tasks still show.`,
@@ -562,7 +563,7 @@ export const en: Dictionary = {
       group: (name: string) => `Group ${name}`,
       match: (n: number) => `Match ${n}`,
       flagNames: { g: "global", i: "ignore case", m: "multiline", s: "dot matches all" },
-      sample: "Contact: reda@example.com, support@invoicely.dev",
+      sample: "Contact: reda@example.com, support@devnest.dev",
     },
     jwt: {
       token: "JWT token",
@@ -673,7 +674,7 @@ export const en: Dictionary = {
     serviceError: (name: string) => `${name} isn't responding right now.`,
     connectionsTitle: "Vercel and Render",
     connectionsIntro:
-      "Paste a token to follow your deployments. It is checked, then stored encrypted. Read only: Invoicely never deploys anything.",
+      "Paste a token to follow your deployments. It is checked, then stored encrypted. Read only: Devnest never deploys anything.",
     providers: {
       vercel: {
         name: "Vercel",
