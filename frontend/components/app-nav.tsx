@@ -68,6 +68,16 @@ export function AppNav({ current }: { current?: NavSection }) {
     <header className="bg-night text-night-text lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:flex lg:flex-col app-sidebar">
       <div className="nav-head flex items-center justify-between gap-4 px-5 pt-4 pb-2 lg:px-6 lg:pt-6 lg:pb-8">
         <Logo href="/dashboard" tone="dark" />
+        <button
+          type="button"
+          onClick={() => setNavCollapsed(!collapsed)}
+          aria-pressed={collapsed}
+          aria-label={collapsed ? t.nav.expand : t.nav.collapse}
+          title={collapsed ? t.nav.expand : t.nav.collapse}
+          className="hidden size-8 shrink-0 items-center justify-center rounded-lg text-night-text transition-colors hover:bg-white/6 hover:text-white lg:flex"
+        >
+          <SidebarIcon size={18} className="nav-toggle-icon transition-transform" />
+        </button>
         <div className="lg:hidden">
           <LanguageSwitcher tone="dark" />
         </div>
@@ -92,16 +102,6 @@ export function AppNav({ current }: { current?: NavSection }) {
         <div className="nav-collapse-hide">
           <LanguageSwitcher tone="dark" />
         </div>
-        <button
-          type="button"
-          onClick={() => setNavCollapsed(!collapsed)}
-          aria-pressed={collapsed}
-          aria-label={collapsed ? t.nav.expand : t.nav.collapse}
-          title={collapsed ? t.nav.expand : t.nav.collapse}
-          className="flex size-8 items-center justify-center rounded-lg text-night-text transition-colors hover:bg-white/6 hover:text-white"
-        >
-          <SidebarIcon size={18} className="nav-toggle-icon transition-transform" />
-        </button>
       </div>
     </header>
   );
