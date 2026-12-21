@@ -159,21 +159,27 @@ class GitHubApi:
         )
 
     def list_commits(
-        self, token: str, repo: str, author: str, since: datetime, until: datetime
+        self,
+        token: str,
+        repo: str,
+        author: str,
+        since: datetime,
+        until: datetime,
+        branch: str | None = None,
     ) -> list[Row]:
+        """Commits de `author` sur la branche (par défaut : la branche principale)."""
         commits: list[Row] = []
         for page in range(1, MAX_COMMIT_PAGES + 1):
-            batch = self._get(
-                token,
-                f"/repos/{repo}/commits",
-                {
-                    "author": author,
-                    "since": since.isoformat(),
-                    "until": until.isoformat(),
-                    "per_page": 100,
-                    "page": page,
-                },
-            )
+            params: dict[str, Any] = {
+                "author": author,
+                "since": since.isoformat(),
+                "until": until.isoformat(),
+                "per_page": 100,
+                "page": page,
+            }
+            if branch:
+                params["sha"] = branch
+            batch = self._get(token, f"/repos/{repo}/commits", params)
             commits.extend(batch)
             if len(batch) < 100:
                 break
@@ -198,6 +204,22 @@ class GitHubApi:
             {"state": "open", "sort": "updated", "direction": "desc", "per_page": 50},
         )
         return [i for i in issues if "pull_request" not in i]
+
+    def list_user_events(self, token: str, login: str, page: int) -> list[Row]:
+        """Activité récente de l'utilisateur (pushs, PR…), de la plus récente à la plus ancienne.
+
+        Connecté avec son propre token, GitHub renvoie aussi l'activité des dépôts privés.
+        """
+        return self._get(token, f"/users/{login}/events", {"per_page": 100, "page": page})
+
+    def search_pulls(self, token: str, query: str) -> list[Row]:
+        """Recherche de PR sur tout GitHub (dépôts privés compris grâce au token)."""
+        body = self._get(
+            token,
+            "/search/issues",
+            {"q": f"is:pr {query}", "sort": "updated", "order": "desc", "per_page": 100},
+        )
+        return body.get("items", [])
 
 
 def get_github_api() -> GitHubApi:

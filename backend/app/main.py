@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.auth import CurrentUser, get_current_user
 from app.config import settings
 from app.routers import (
+    activity,
     clients,
     dashboard,
     github,
@@ -39,6 +40,7 @@ app.include_router(github.router)
 app.include_router(monitors.router)
 app.include_router(tasks.router)
 app.include_router(projects.router)
+app.include_router(activity.router)
 
 
 @app.get("/health")
