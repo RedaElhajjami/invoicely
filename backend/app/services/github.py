@@ -155,7 +155,11 @@ class GitHubApi:
         return self._get(
             token,
             "/user/repos",
-            {"sort": "pushed", "per_page": 100, "affiliation": "owner,collaborator"},
+            {
+                "sort": "pushed",
+                "per_page": 100,
+                "affiliation": "owner,collaborator,organization_member",
+            },
         )
 
     def list_commits(
