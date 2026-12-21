@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from app.schemas.invoice import PublicInvoiceOut
 from app.services.invoices import PublicInvoiceRepository, get_public_repo
 from app.services.payments import (
+    PaymentProviderError,
     PaymentRepository,
     PaymentsDisabledError,
     StripeGateway,
@@ -58,6 +59,10 @@ def create_checkout(
     except PaymentsDisabledError:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, "Le paiement en ligne n'est pas configuré"
+        ) from None
+    except PaymentProviderError as exc:
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY, f"Stripe a refusé le paiement : {exc}"
         ) from None
     payments.save_checkout_session(invoice["id"], session_id)
     return {"url": url}

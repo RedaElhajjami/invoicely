@@ -1,5 +1,7 @@
 """Paiement des factures avec Stripe Checkout + enregistrement idempotent des paiements."""
 
+import hashlib
+import logging
 from datetime import UTC, datetime
 from typing import Any
 
@@ -12,9 +14,15 @@ from app.db import get_admin_db
 
 Row = dict[str, Any]
 
+logger = logging.getLogger(__name__)
+
 
 class PaymentsDisabledError(Exception):
     """STRIPE_SECRET_KEY n'est pas configurée."""
+
+
+class PaymentProviderError(Exception):
+    """Stripe a refusé de créer la page de paiement (clé invalide, compte incomplet…)."""
 
 
 class InvalidWebhookError(Exception):
@@ -33,7 +41,19 @@ class StripeGateway:
         if self.client is None:
             raise PaymentsDisabledError
         invoice_url = f"{settings.frontend_url}/i/{public_token}"
-        session = self.client.v1.checkout.sessions.create(
+        # La clé change avec l'adresse du site : réutiliser une clé avec d'autres paramètres
+        # (ex. test en local puis en ligne) fait échouer Stripe pendant 24 h.
+        url_hash = hashlib.sha256(invoice_url.encode()).hexdigest()[:12]
+        try:
+            session = self._create_session(invoice, invoice_url, url_hash)
+        except stripe.StripeError as exc:
+            logger.error("Stripe checkout refusé pour la facture %s : %s", invoice["id"], exc)
+            raise PaymentProviderError(exc.user_message or str(exc)) from exc
+        return session.id, session.url or ""
+
+    def _create_session(self, invoice: Row, invoice_url: str, url_hash: str) -> Any:
+        assert self.client is not None
+        return self.client.v1.checkout.sessions.create(
             params={
                 "mode": "payment",
                 "line_items": [
@@ -53,9 +73,8 @@ class StripeGateway:
                 "cancel_url": invoice_url,
             },
             # Deux clics rapides sur « Payer » ne créent pas deux sessions
-            options={"idempotency_key": f"checkout-{invoice['id']}-{invoice['total']}"},
+            options={"idempotency_key": f"checkout-{invoice['id']}-{invoice['total']}-{url_hash}"},
         )
-        return session.id, session.url or ""
 
     def parse_event(self, payload: bytes, signature: str | None) -> Row:
         """Vérifie la signature du webhook et renvoie l'événement sous forme de dict."""

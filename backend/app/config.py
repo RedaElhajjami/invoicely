@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -26,6 +27,13 @@ class Settings(BaseSettings):
 
     # Protège POST /jobs/reminders (appelé par la tâche planifiée)
     jobs_secret: str = ""
+
+    @field_validator("frontend_url")
+    @classmethod
+    def _clean_frontend_url(cls, value: str) -> str:
+        # "https://app.vercel.app/" ne correspond pas à l'origine envoyée par le navigateur
+        # ("https://app.vercel.app") : sans ce nettoyage, CORS bloque toutes les requêtes.
+        return value.strip().rstrip("/")
 
 
 settings = Settings()

@@ -5,8 +5,10 @@ import time
 from typing import Any
 
 import pytest
+import stripe
 from fastapi.testclient import TestClient
 
+from app.config import Settings, settings
 from app.main import app
 from app.services.payments import (
     PaymentsDisabledError,
@@ -175,3 +177,29 @@ def test_webhook_unpaid_session_does_nothing(stripe_api, sent_invoice) -> None:
     res = stripe_api.post("/webhooks/stripe", content=body, headers={"Stripe-Signature": sig})
     assert res.json() == {"result": "not_paid_yet"}
     assert sent_invoice["status"] == "sent"
+
+
+class FailingStripeGateway(StripeGateway):
+    """Comme le vrai, mais Stripe répond par une erreur (clé invalide, clé déjà utilisée…)."""
+
+    def __init__(self) -> None:
+        super().__init__("sk_test_faux", WEBHOOK_SECRET)
+
+    def _create_session(self, invoice, invoice_url, url_hash):
+        raise stripe.InvalidRequestError("Keys for idempotent requests can only be used…", None)
+
+
+def test_stripe_error_becomes_clear_502_with_cors(stripe_api, sent_invoice) -> None:
+    app.dependency_overrides[get_stripe] = FailingStripeGateway
+    res = stripe_api.post(
+        f"/public/invoices/{sent_invoice['public_token']}/checkout",
+        headers={"Origin": settings.frontend_url},
+    )
+    assert res.status_code == 502
+    assert res.json()["detail"].startswith("Stripe a refusé le paiement")
+    # Une vraie réponse (pas un crash) : le navigateur reçoit l'en-tête CORS et voit l'erreur
+    assert res.headers["access-control-allow-origin"] == settings.frontend_url
+
+
+def test_frontend_url_trailing_slash_is_removed() -> None:
+    assert Settings(frontend_url=" https://devnest.app/ ").frontend_url == "https://devnest.app"
