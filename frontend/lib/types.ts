@@ -112,10 +112,14 @@ export type Profile = {
   logo_url: string | null;
   currency: string;
   hourly_rate: number; // centimes par heure
+  account_mode: AccountMode;
 };
 
+/** freelancer : tout ; student / team : sans factures ni clients */
+export type AccountMode = "freelancer" | "student" | "team";
+
 export type ProfileInput = Partial<
-  Pick<Profile, "full_name" | "company" | "address" | "currency" | "hourly_rate">
+  Pick<Profile, "full_name" | "company" | "address" | "currency" | "hourly_rate" | "account_mode">
 >;
 
 // ---------- GitHub ----------
@@ -181,7 +185,8 @@ export type TaskStatus = "todo" | "in_progress" | "done";
 
 export type Task = {
   id: string;
-  client_id: string;
+  client_id: string | null;
+  project_id: string | null;
   title: string;
   description: string | null;
   status: TaskStatus;
@@ -199,3 +204,66 @@ export type TaskInput = {
 };
 
 export type GitHubIssue = { number: number; title: string; html_url: string; updated_at: string | null };
+
+// ---------- Projets perso (tableau Kanban sans client) ----------
+
+export type Project = { id: string; name: string; created_at: string };
+
+// ---------- Activité et revues de PR ----------
+
+export type GitHubState = {
+  configured: boolean;
+  connected: boolean;
+  login: string | null;
+  error: string | null;
+};
+
+export type ActivityCommit = {
+  sha: string;
+  message: string;
+  url: string;
+  authored_at: string;
+  branch: string;
+};
+
+export type ActivityPull = {
+  repo: string;
+  number: number;
+  title: string;
+  url: string;
+  created_at: string;
+  updated_at: string;
+  merged_at: string | null;
+  draft: boolean;
+  comments: number;
+  author: string;
+};
+
+export type RepoActivity = {
+  repo: string;
+  minutes: number;
+  commits_count: number;
+  days: { day: string; minutes: number; commits: ActivityCommit[] }[];
+  pulls_opened: ActivityPull[];
+  pulls_merged: ActivityPull[];
+};
+
+export type DoneTask = { id: string; title: string; completed_at: string; board: string | null };
+
+export type ActivityReport = {
+  since: string;
+  until: string;
+  github: GitHubState;
+  total_minutes: number;
+  commits_count: number;
+  repos: RepoActivity[];
+  days: { day: string; commits: number; minutes: number }[];
+  tasks_done: DoneTask[];
+};
+
+export type ReviewPull = ActivityPull & {
+  stale: boolean;
+  review: "approved" | "changes_requested" | null;
+};
+
+export type ReviewsReport = { github: GitHubState; to_review: ReviewPull[]; mine: ReviewPull[] };

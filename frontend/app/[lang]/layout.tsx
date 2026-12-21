@@ -4,6 +4,7 @@ import { Bricolage_Grotesque, Schibsted_Grotesk } from "next/font/google";
 import { LOCALES } from "@/lib/i18n/config";
 import { getDictionary, toLocale } from "@/lib/i18n";
 import { I18nProvider } from "@/lib/i18n/provider";
+import { MODE_SCRIPT } from "@/lib/account-mode-script";
 import { NAV_KEY } from "@/lib/nav";
 
 import "../globals.css";
@@ -41,12 +42,14 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html
       lang={locale}
       className={`${schibsted.variable} ${bricolage.variable} h-full`}
-      // data-nav est posé par le script ci-dessous, avant que React ne prenne la main
+      // data-nav et data-mode sont posés par les scripts ci-dessous, avant que React ne prenne la main
       suppressHydrationWarning
     >
       <head>
         {/* Menu replié ou non : lu avant l'affichage, pour éviter un saut de mise en page */}
         <script dangerouslySetInnerHTML={{ __html: NAV_SCRIPT }} />
+        {/* Mode de compte (freelance, étudiant, équipe) : cache les pages inutiles sans clignoter */}
+        <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
         <I18nProvider locale={locale}>{children}</I18nProvider>

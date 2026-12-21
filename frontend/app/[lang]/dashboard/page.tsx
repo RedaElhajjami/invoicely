@@ -7,6 +7,7 @@ import { getDictionary, toLocale } from "@/lib/i18n";
 
 import { ApiTest } from "./api-test";
 import { DashboardStatsView } from "./dashboard-stats";
+import { ModeRedirect } from "./mode-redirect";
 import { TodayLabel } from "./today-label";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/dashboard">) {
@@ -18,6 +19,7 @@ export default async function DashboardPage({ params }: PageProps<"/[lang]/dashb
   return (
     <>
       <AppNav current="dashboard" />
+      <ModeRedirect />
       <PageShell>
         <div className="mb-8 flex items-center justify-between gap-4">
           <TodayLabel />

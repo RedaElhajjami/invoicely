@@ -15,7 +15,20 @@ Row = dict[str, Any]
 
 
 class UnknownClientError(Exception):
-    """Le client n'existe pas ou n'appartient pas au freelancer."""
+    """Le client (ou le projet perso) n'existe pas ou appartient à quelqu'un d'autre."""
+
+
+# Un tableau Kanban = les tâches d'un client OU d'un projet perso : ("client_id", id)
+Board = tuple[str, str]
+BOARD_KEYS = ("client_id", "project_id")
+
+
+def board_of(task: Row) -> Board:
+    """Le tableau auquel appartient une tâche."""
+    for key in BOARD_KEYS:
+        if task.get(key):
+            return key, str(task[key])
+    raise ValueError("Tâche sans client ni projet")
 
 
 def reorder(column: list[str], task_id: str, index: int) -> list[str]:
@@ -34,21 +47,33 @@ class TaskRepository:
     def __init__(self, db: Client) -> None:
         self.db = db
 
-    def list(self, client_id: UUID | None = None) -> list[Row]:
+    def list(self, board: Board | None = None) -> list[Row]:
         query = self.db.table("tasks").select("*")
-        if client_id is not None:
-            query = query.eq("client_id", str(client_id))
+        if board is not None:
+            query = query.eq(board[0], board[1])
         return query.order("status").order("position").order("created_at").execute().data
 
     def get(self, task_id: UUID) -> Row | None:
         res = self.db.table("tasks").select("*").eq("id", str(task_id)).limit(1).execute()
         return res.data[0] if res.data else None
 
-    def column(self, client_id: str, status: str) -> list[str]:
+    def list_completed(self, since: str, until: str) -> list[Row]:
+        """Tâches passées dans « Fait » sur la période, avec le nom de leur client ou projet."""
+        return (
+            self.db.table("tasks")
+            .select("id, title, completed_at, client:clients(name), project:projects(name)")
+            .gte("completed_at", since)
+            .lt("completed_at", until)
+            .order("completed_at", desc=True)
+            .execute()
+            .data
+        )
+
+    def column(self, board: Board, status: str) -> list[str]:
         res = (
             self.db.table("tasks")
             .select("id")
-            .eq("client_id", client_id)
+            .eq(board[0], board[1])
             .eq("status", status)
             .order("position")
             .order("created_at")
@@ -58,7 +83,7 @@ class TaskRepository:
 
     def create(self, owner_id: UUID, data: Row) -> Row:
         # Nouvelle tâche : en bas de sa colonne
-        position = len(self.column(data["client_id"], data["status"]))
+        position = len(self.column(board_of(data), data["status"]))
         try:
             res = (
                 self.db.table("tasks")
@@ -66,7 +91,7 @@ class TaskRepository:
                 .execute()
             )
         except APIError as exc:
-            # 42501 : RLS refuse (client d'un autre) ; 23503 : client inexistant
+            # 42501 : RLS refuse (client ou projet d'un autre) ; 23503 : inexistant
             if exc.code in {"42501", "23503"}:
                 raise UnknownClientError from exc
             raise
@@ -92,11 +117,11 @@ def get_task_repo(db: Client = Depends(get_db)) -> TaskRepository:
 
 def move_task(repo: TaskRepository, task: Row, status: str, index: int) -> None:
     """Déplace une tâche (même colonne ou autre colonne) et renumérote les positions."""
-    task_id, client_id, old_status = task["id"], task["client_id"], task["status"]
-    target = reorder(repo.column(client_id, status), task_id, index)
+    task_id, board, old_status = task["id"], board_of(task), task["status"]
+    target = reorder(repo.column(board, status), task_id, index)
     for position, other_id in enumerate(target):
         repo.set_place(other_id, status, position)
     if old_status != status:
         # Referme le trou laissé dans l'ancienne colonne
-        for position, other_id in enumerate(repo.column(client_id, old_status)):
+        for position, other_id in enumerate(repo.column(board, old_status)):
             repo.set_place(other_id, old_status, position)

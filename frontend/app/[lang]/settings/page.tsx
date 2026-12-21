@@ -3,6 +3,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { PageHeader, PageShell } from "@/components/page-header";
 import { getDictionary, toLocale } from "@/lib/i18n";
 
+import { AccountModeSettings } from "./account-mode-settings";
 import { GitHubConnection } from "./github-connection";
 import { ProfileForm } from "./profile-form";
 
@@ -17,7 +18,10 @@ export default async function SettingsPage({ params }: PageProps<"/[lang]/settin
           description={t.settings.description}
         />
         <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
-          <ProfileForm />
+          <div className="space-y-8">
+            <AccountModeSettings />
+            <ProfileForm />
+          </div>
           <div className="space-y-8">
             <GitHubConnection />
             <section aria-labelledby="language-title" className="sheet space-y-3 p-6">

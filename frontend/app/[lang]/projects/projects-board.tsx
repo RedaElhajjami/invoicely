@@ -5,18 +5,25 @@ import { Fragment, useCallback, useEffect, useMemo, useState, type DragEvent } f
 
 import { EmptyState } from "@/components/empty-state";
 import { Avatar } from "@/components/avatar";
-import { BoardIcon, InvoiceIcon } from "@/components/icons";
+import { BoardIcon, InvoiceIcon, PlusIcon } from "@/components/icons";
+import { isFreelance, useAccountMode } from "@/lib/account-mode";
 import { apiFetch } from "@/lib/api";
 import { useT } from "@/lib/i18n/provider";
-import type { Client, GitHubIssue, Task, TaskInput, TaskStatus } from "@/lib/types";
+import type { Client, GitHubIssue, Project, Task, TaskInput, TaskStatus } from "@/lib/types";
 
 import { BoardSkeleton } from "./board-skeleton";
 import { COLUMNS, columnOf, moveLocally } from "./board-utils";
 import { GitHubIssues } from "./github-issues";
+import { ProjectNameForm } from "./project-name-form";
 import { TaskCard } from "./task-card";
 import { TaskForm } from "./task-form";
 
-const LAST_CLIENT_KEY = "invoicely:projects:client";
+const LAST_BOARD_KEY = "invoicely:projects:board";
+
+// Un tableau = un client (« c:<id> ») ou un projet perso (« p:<id> »)
+type Board = { key: string; kind: "client" | "project"; id: string; name: string };
+
+const boardKey = (kind: Board["kind"], id: string) => `${kind === "client" ? "c" : "p"}:${id}`;
 
 // Couleur de chaque colonne : gris (à faire), surligneur (en cours), vert (fait)
 const COLUMN_TONE: Record<TaskStatus, string> = {
@@ -32,8 +39,13 @@ const COLUMN_DOT: Record<TaskStatus, string> = {
 
 export function ProjectsBoard() {
   const t = useT();
+  const mode = useAccountMode();
+  const freelance = isFreelance(mode);
   const [clients, setClients] = useState<Client[] | null>(null);
-  const [clientId, setClientId] = useState("");
+  const [projects, setProjects] = useState<Project[] | null>(null);
+  const [selected, setSelected] = useState("");
+  const [creatingProject, setCreatingProject] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -41,34 +53,91 @@ export function ProjectsBoard() {
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e));
 
-  // 1. Les clients, puis le dernier client ouvert (ou le premier)
+  // 1. Les clients et les projets perso
   useEffect(() => {
-    apiFetch<Client[]>("/clients")
-      .then((list) => {
-        setClients(list);
-        const saved = window.localStorage.getItem(LAST_CLIENT_KEY);
-        setClientId(list.some((c) => c.id === saved) ? saved! : (list[0]?.id ?? ""));
+    Promise.all([apiFetch<Client[]>("/clients"), apiFetch<Project[]>("/projects")])
+      .then(([clientList, projectList]) => {
+        setClients(clientList);
+        setProjects(projectList);
       })
       .catch(fail);
   }, []);
 
-  // 2. Les tâches du client choisi
-  const loadTasks = useCallback(async (id: string) => {
+  // Les tableaux visibles : les clients (freelances seulement), puis les projets perso
+  const boards = useMemo<Board[]>(
+    () => [
+      ...(freelance ? (clients ?? []) : []).map((c) => ({
+        key: boardKey("client", c.id),
+        kind: "client" as const,
+        id: c.id,
+        name: c.name,
+      })),
+      ...(projects ?? []).map((p) => ({
+        key: boardKey("project", p.id),
+        kind: "project" as const,
+        id: p.id,
+        name: p.name,
+      })),
+    ],
+    [clients, projects, freelance],
+  );
+
+  // Tableau ouvert : celui choisi, sinon le dernier ouvert, sinon le premier
+  const board = useMemo(() => {
+    const wanted = selected || (typeof window === "undefined" ? "" : localStorage.getItem(LAST_BOARD_KEY));
+    return boards.find((b) => b.key === wanted) ?? boards[0] ?? null;
+  }, [boards, selected]);
+
+  // 2. Les tâches du tableau ouvert
+  const loadTasks = useCallback(async (target: Board) => {
     setTasks(null);
     try {
-      setTasks(await apiFetch<Task[]>(`/tasks?client_id=${id}`));
+      const param = target.kind === "client" ? "client_id" : "project_id";
+      setTasks(await apiFetch<Task[]>(`/tasks?${param}=${target.id}`));
       setError(null);
     } catch (e) {
       fail(e);
     }
   }, []);
 
+  const boardRef = board?.key ?? "";
   useEffect(() => {
-    if (!clientId) return;
-    window.localStorage.setItem(LAST_CLIENT_KEY, clientId);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement des tâches du client
-    void loadTasks(clientId);
-  }, [clientId, loadTasks]);
+    if (!board) return;
+    window.localStorage.setItem(LAST_BOARD_KEY, board.key);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement des tâches du tableau
+    void loadTasks(board);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- recharge seulement quand le tableau change
+  }, [boardRef, loadTasks]);
+
+  async function createProject(name: string) {
+    const project = await apiFetch<Project>("/projects", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    });
+    setProjects((list) => [...(list ?? []), project]);
+    setSelected(boardKey("project", project.id));
+    setCreatingProject(false);
+  }
+
+  async function renameProject(id: string, name: string) {
+    const project = await apiFetch<Project>(`/projects/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ name }),
+    });
+    setProjects((list) => (list ?? []).map((p) => (p.id === id ? project : p)));
+    setRenaming(false);
+  }
+
+  async function deleteProject(target: Board) {
+    if (!window.confirm(t.projects.confirmDeleteProject(target.name))) return;
+    try {
+      await apiFetch<void>(`/projects/${target.id}`, { method: "DELETE" });
+      setProjects((list) => (list ?? []).filter((p) => p.id !== target.id));
+      setSelected("");
+    } catch (e) {
+      fail(e);
+    }
+  }
 
   const linked = useMemo(
     () => new Set((tasks ?? []).map((t) => t.github_issue_url).filter((u): u is string => !!u)),
@@ -78,7 +147,11 @@ export function ProjectsBoard() {
   async function create(input: TaskInput, status: TaskStatus = "todo") {
     const task = await apiFetch<Task>("/tasks", {
       method: "POST",
-      body: JSON.stringify({ ...input, client_id: clientId, status }),
+      body: JSON.stringify({
+        ...input,
+        [board?.kind === "client" ? "client_id" : "project_id"]: board?.id,
+        status,
+      }),
     });
     setTasks((list) => [...(list ?? []), task]);
   }
@@ -151,7 +224,7 @@ export function ProjectsBoard() {
 
   // ---------- Affichage ----------
 
-  if (clients === null) {
+  if (clients === null || projects === null) {
     return error ? (
       <p role="alert" className="error-text">
         {error}
@@ -161,18 +234,23 @@ export function ProjectsBoard() {
     );
   }
 
-  if (clients.length === 0) {
+  if (board === null) {
     return (
       <EmptyState
         Icon={BoardIcon}
-        title={t.projects.noClients}
+        title={t.projects.emptyTitle}
         action={
-          <Link href="/clients" className="btn btn-primary">
-            {t.projects.addFirstClient}
-          </Link>
+          <div className="flex flex-col items-center gap-3">
+            <ProjectNameForm onSubmit={createProject} />
+            {freelance && (
+              <Link href="/clients" className="text-sm font-semibold text-ink hover:underline">
+                {t.projects.addFirstClient}
+              </Link>
+            )}
+          </div>
         }
       >
-        {t.projects.noClientsText}
+        {freelance ? t.projects.emptyTextFreelance : t.projects.emptyText}
       </EmptyState>
     );
   }
@@ -182,33 +260,87 @@ export function ProjectsBoard() {
 
   return (
     <div className="space-y-6">
-      {/* Un onglet par client */}
-      <div
-        role="tablist"
-        aria-label={t.projects.clientsLabel}
-        className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
-      >
-        {clients.map((c) => {
-          const active = c.id === clientId;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setClientId(c.id)}
-              className={`flex shrink-0 items-center gap-2 rounded-full border py-1 pr-4 pl-1 text-sm font-semibold transition-colors ${
-                active
-                  ? "border-night bg-night text-white"
-                  : "border-rule bg-sheet text-pencil hover:border-pencil hover:text-graphite"
-              }`}
-            >
-              <Avatar name={c.name} size="sm" />
-              {c.name}
-            </button>
-          );
-        })}
+      {/* Un onglet par client et par projet perso */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div
+          role="tablist"
+          aria-label={t.projects.boardsLabel}
+          className="-mx-1 flex max-w-full gap-2 overflow-x-auto px-1 pb-1"
+        >
+          {boards.map((b) => {
+            const active = b.key === board.key;
+            return (
+              <button
+                key={b.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                title={b.kind === "project" ? t.projects.personal : undefined}
+                onClick={() => {
+                  setSelected(b.key);
+                  setRenaming(false);
+                }}
+                className={`flex shrink-0 items-center gap-2 border py-1 pr-4 pl-1 text-sm font-semibold transition-colors ${
+                  b.kind === "client" ? "rounded-full" : "rounded-lg"
+                } ${
+                  active
+                    ? "border-night bg-night text-white"
+                    : "border-rule bg-sheet text-pencil hover:border-pencil hover:text-graphite"
+                }`}
+              >
+                {b.kind === "client" ? (
+                  <Avatar name={b.name} size="sm" />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className={`grid size-7 place-items-center rounded-md ${active ? "bg-white/10" : "bg-paper"}`}
+                  >
+                    <BoardIcon size={14} />
+                  </span>
+                )}
+                {b.name}
+              </button>
+            );
+          })}
+        </div>
+        {creatingProject ? (
+          <ProjectNameForm onSubmit={createProject} onCancel={() => setCreatingProject(false)} />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setCreatingProject(true)}
+            className="btn btn-quiet btn-sm mb-1"
+          >
+            <PlusIcon size={14} />
+            {t.projects.newProject}
+          </button>
+        )}
       </div>
+
+      {board.kind === "project" && (
+        <div className="-mt-3 flex flex-wrap items-center gap-2">
+          {renaming ? (
+            <ProjectNameForm
+              initial={board.name}
+              onSubmit={(name) => renameProject(board.id, name)}
+              onCancel={() => setRenaming(false)}
+            />
+          ) : (
+            <>
+              <button type="button" onClick={() => setRenaming(true)} className="btn btn-quiet btn-sm">
+                {t.projects.renameProject}
+              </button>
+              <button
+                type="button"
+                onClick={() => void deleteProject(board)}
+                className="btn btn-quiet btn-sm hover:!text-overdue"
+              >
+                {t.projects.deleteProject}
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Avancement du projet, et facturer ce qui est fini */}
       {tasks && tasks.length > 0 && (
@@ -233,9 +365,9 @@ export function ProjectsBoard() {
               />
             </div>
           </div>
-          {done.length > 0 && (
+          {done.length > 0 && board.kind === "client" && freelance && (
             <Link
-              href={`/invoices/new?client=${clientId}&tasks=${done.map((task) => task.id).join(",")}`}
+              href={`/invoices/new?client=${board.id}&tasks=${done.map((task) => task.id).join(",")}`}
               title={t.projects.invoiceDoneHint}
               className="btn btn-primary"
             >

@@ -3,12 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { AccountModePicker } from "@/components/account-mode-picker";
 import { CheckIcon } from "@/components/icons";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { SampleInvoice } from "@/components/sample-invoice";
+import { homePath, syncAccountMode } from "@/lib/account-mode";
 import { useT } from "@/lib/i18n/provider";
 import { createClient } from "@/lib/supabase/client";
+import type { AccountMode } from "@/lib/types";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -16,6 +19,7 @@ export default function LoginPage() {
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [accountMode, setAccountMode] = useState<AccountMode>("freelancer");
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -33,11 +37,18 @@ export default function LoginPage() {
       if (error) {
         setError(error.message);
       } else {
-        router.push("/dashboard");
+        // Le mode du profil décide de la page d'accueil (tableau de bord ou activité)
+        const mode = await syncAccountMode().catch(() => "freelancer" as const);
+        router.push(homePath(mode));
         router.refresh();
       }
     } else {
-      const { error } = await supabase.auth.signUp({ email, password });
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        // Lu par la base à la création du profil (mode de compte)
+        options: { data: { account_mode: accountMode } },
+      });
       if (error) {
         setError(error.message);
       } else {
@@ -92,6 +103,10 @@ export default function LoginPage() {
               />
               {!isLogin && <span className="field-hint">{t.login.passwordHint}</span>}
             </label>
+
+            {!isLogin && (
+              <AccountModePicker value={accountMode} onChange={setAccountMode} tone="compact" />
+            )}
 
             {error && (
               <p role="alert" className="error-text">

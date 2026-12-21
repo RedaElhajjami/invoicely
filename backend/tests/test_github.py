@@ -411,3 +411,11 @@ def test_invalid_token_key_gives_clear_error(
     res = gh.get("/github/authorize")
     assert res.status_code == 503
     assert "GITHUB_TOKEN_KEY" in res.json()["detail"]
+
+
+def test_profile_account_mode(gh: TestClient) -> None:
+    assert gh.get("/profile").json()["account_mode"] == "freelancer"
+    res = gh.patch("/profile", json={"account_mode": "student"})
+    assert res.status_code == 200
+    assert res.json()["account_mode"] == "student"
+    assert gh.patch("/profile", json={"account_mode": "boss"}).status_code == 422

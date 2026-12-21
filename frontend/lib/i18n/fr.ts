@@ -44,6 +44,10 @@ export const fr = {
     menu: "Menu principal",
     collapse: "Réduire le menu",
     expand: "Ouvrir le menu",
+    activity: "Activité",
+    reviews: "Revues de PR",
+    reviewsWaiting: (n: number) =>
+      `${n} ${plural(n, "PR attend", "PR attendent")} votre revue`,
   },
   home: {
     login: "Se connecter",
@@ -359,6 +363,9 @@ export const fr = {
     saved: "Profil enregistré.",
     languageTitle: "Langue de l'interface",
     languageHint: "Les montants et les dates suivent aussi la langue choisie.",
+    modeTitle: "Mode de compte",
+    modeHint: "Le mode choisit les pages du menu. Vous pouvez en changer quand vous voulez.",
+    modeSaved: "Mode enregistré.",
   },
   sites: {
     title: "Sites",
@@ -397,7 +404,7 @@ export const fr = {
   projects: {
     title: "Projets",
     description:
-      "Un tableau par client : glissez les tâches d'une colonne à l'autre, et reliez-les aux issues GitHub du projet.",
+      "Un tableau par client ou par projet perso : glissez les tâches d'une colonne à l'autre, et reliez-les aux issues GitHub.",
     columns: { todo: "À faire", in_progress: "En cours", done: "Fait" },
     loading: "Chargement du tableau…",
     noClients: "Aucun client pour l'instant",
@@ -427,6 +434,92 @@ export const fr = {
     pickRepo: "Choisissez un dépôt pour voir ses issues ouvertes.",
     showIssues: "Afficher les issues",
     hideIssues: "Masquer",
+    boardsLabel: "Choisir le tableau",
+    newProject: "Nouveau projet",
+    projectName: "Nom du projet",
+    projectPlaceholder: "Projet de fin d'études",
+    createProject: "Créer le projet",
+    creating: "Création…",
+    emptyTitle: "Aucun projet pour l'instant",
+    emptyText: "Créez un projet perso (PFE, stage, side project) pour y ranger vos tâches.",
+    emptyTextFreelance:
+      "Créez un projet perso, ou ajoutez un client pour avoir un tableau par client.",
+    renameProject: "Renommer le projet",
+    deleteProject: "Supprimer le projet",
+    confirmDeleteProject: (name: string) =>
+      `Supprimer le projet « ${name} » et toutes ses tâches ?`,
+    personal: "Projet perso",
+  },
+  accountMode: {
+    label: "Vous êtes…",
+    freelancer: { title: "Freelance", text: "Factures, clients et paiements, plus le suivi du travail." },
+    student: { title: "Étudiant", text: "Vos projets, votre activité GitHub et vos tâches, sans factures." },
+    team: { title: "Dev en équipe", text: "Votre activité, vos revues de PR et vos tâches, sans factures." },
+  },
+  activity: {
+    title: "Activité",
+    description: "Ce que vous avez fait, projet par projet : commits, PR et tâches terminées.",
+    periodLabel: "Période",
+    periods: { today: "Aujourd'hui", yesterday: "Hier", week: "7 jours", month: "30 jours" },
+    duration: (minutes: number) => {
+      if (minutes < 60) return `${minutes} min`;
+      const m = minutes % 60;
+      return `${Math.floor(minutes / 60)} h${m ? ` ${String(m).padStart(2, "0")}` : ""}`;
+    },
+    headline: (time: string, repos: number) =>
+      `${time} de code sur ${repos} ${plural(repos, "projet", "projets")}`,
+    headlineNoCode: "Pas de commit sur cette période",
+    subline: (commits: number, merged: number, tasks: number) =>
+      `${commits} ${plural(commits, "commit", "commits")}, ${merged} ${plural(merged, "PR fusionnée", "PR fusionnées")} et ${tasks} ${plural(tasks, "tâche terminée", "tâches terminées")}.`,
+    commits: (n: number) => `${n} ${plural(n, "commit", "commits")}`,
+    opened: "Ouverte",
+    merged: "Fusionnée",
+    draft: "Brouillon",
+    showMore: (n: number) => `Voir ${n} ${plural(n, "autre commit", "autres commits")}`,
+    showLess: "Réduire",
+    tasksTitle: "Tâches terminées",
+    copy: "Copier le résumé",
+    copied: "Résumé copié",
+    summaryTitle: (period: string) => `Mon activité : ${period}`,
+    summaryRepo: (repo: string, time: string, commits: number) =>
+      `${repo} (${time}, ${commits} ${plural(commits, "commit", "commits")})`,
+    summaryMerged: (n: number, title: string) => `PR #${n} fusionnée : ${title}`,
+    summaryOpened: (n: number, title: string) => `PR #${n} ouverte : ${title}`,
+    summaryTasks: "Tâches terminées",
+    connectTitle: "Connectez GitHub pour voir vos commits",
+    connectText:
+      "Invoicely lit vos commits et vos PR sur tous vos dépôts, privés compris. Vos tâches terminées s'affichent déjà.",
+    connect: "Connecter GitHub",
+    notConfigured: "La connexion GitHub n'est pas configurée sur le serveur.",
+    githubError: (message: string) =>
+      `GitHub n'a pas répondu (${message}). Les tâches s'affichent quand même.`,
+    emptyTitle: "Rien sur cette période",
+    emptyText: "Aucun commit, aucune PR et aucune tâche terminée. Essayez une période plus longue.",
+    timeHint: "Temps estimé d'après l'heure de vos commits, comme pour les factures.",
+    dayStrip: "Temps de code par jour",
+    dayBar: (day: string, time: string, commits: number) =>
+      `${day} : ${time}, ${commits} ${plural(commits, "commit", "commits")}`,
+    loading: "Chargement de l'activité",
+    refresh: "Actualiser",
+  },
+  reviews: {
+    title: "Revues de PR",
+    description: "Les PR qui attendent votre revue, et les vôtres qui attendent celle des autres.",
+    toReviewTitle: "On attend votre revue",
+    toReviewEmpty: "Personne n'attend votre revue pour l'instant.",
+    mineTitle: "Vos PR ouvertes",
+    mineEmpty: "Vous n'avez aucune PR ouverte.",
+    openedFor: "ouverte depuis",
+    days: (n: number) => `${n} j`,
+    hours: (n: number) => `${n} h`,
+    stale: "Sans mouvement depuis plus de 3 jours",
+    approved: "Approuvée",
+    changes: "Changements demandés",
+    draft: "Brouillon",
+    by: (login: string) => `par ${login}`,
+    comments: (n: number) => `${n} ${plural(n, "commentaire", "commentaires")}`,
+    refresh: "Actualiser",
+    loading: "Chargement des PR",
   },
   skeleton: {
     figures: "Chargement des chiffres",

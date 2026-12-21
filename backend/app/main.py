@@ -11,6 +11,7 @@ from app.routers import (
     jobs,
     monitors,
     profile,
+    projects,
     public,
     tasks,
     webhooks,
@@ -37,6 +38,7 @@ app.include_router(profile.router)
 app.include_router(github.router)
 app.include_router(monitors.router)
 app.include_router(tasks.router)
+app.include_router(projects.router)
 
 
 @app.get("/health")

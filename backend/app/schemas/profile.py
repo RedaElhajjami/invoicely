@@ -1,6 +1,10 @@
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
+
+# freelancer : tout ; student / team : sans factures ni clients
+AccountMode = Literal["freelancer", "student", "team"]
 
 
 class ProfileOut(BaseModel):
@@ -11,6 +15,7 @@ class ProfileOut(BaseModel):
     logo_url: str | None = None
     currency: str = "EUR"
     hourly_rate: int = Field(default=0, description="Taux horaire en centimes")
+    account_mode: AccountMode = "freelancer"
 
 
 class ProfileUpdate(BaseModel):
@@ -19,6 +24,7 @@ class ProfileUpdate(BaseModel):
     address: str | None = Field(default=None, max_length=500)
     currency: str | None = Field(default=None, min_length=3, max_length=3)
     hourly_rate: int | None = Field(default=None, ge=0, le=100_000_00)
+    account_mode: AccountMode | None = None
 
     @field_validator("currency")
     @classmethod

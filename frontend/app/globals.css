@@ -308,6 +308,12 @@
   }
 }
 
+/* Étudiants et devs en équipe : pas de factures ni de clients (posé sur <html data-mode>) */
+[data-mode="student"] .freelance-only,
+[data-mode="team"] .freelance-only {
+  display: none !important; /* passe avant les règles du menu replié */
+}
+
 /*
  * Menu latéral repliable (grand écran seulement). Le choix est gardé dans localStorage
  * et posé sur <html data-nav="collapsed"> par un petit script avant l'affichage.

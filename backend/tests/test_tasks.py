@@ -10,11 +10,12 @@ from fastapi.testclient import TestClient
 
 from app.auth import get_current_user
 from app.main import app
-from app.services.tasks import UnknownClientError, get_task_repo, reorder
+from app.services.tasks import Board, UnknownClientError, board_of, get_task_repo, reorder
 from tests.conftest import USER
 
 CLIENT_A = str(uuid4())
 CLIENT_B = str(uuid4())
+PROJECT = str(uuid4())  # projet perso (sans client)
 ISSUE = "https://github.com/reda/site-acme/issues/12"
 
 
@@ -45,23 +46,23 @@ class InMemoryTaskRepo:
         order = {"todo": 0, "in_progress": 1, "done": 2}
         return sorted(rows, key=lambda r: (order[r["status"]], r["position"], r["created_at"]))
 
-    def list(self, client_id: UUID | None = None) -> list[dict[str, Any]]:
-        rows = [
-            r for r in self.rows.values() if client_id is None or r["client_id"] == str(client_id)
-        ]
+    def list(self, board: Board | None = None) -> list[dict[str, Any]]:
+        rows = [r for r in self.rows.values() if board is None or r.get(board[0]) == board[1]]
         return self._sorted(rows)
 
     def get(self, task_id: UUID) -> dict[str, Any] | None:
         return self.rows.get(str(task_id))
 
-    def column(self, client_id: str, status: str) -> list[str]:
+    def column(self, board: Board, status: str) -> list[str]:
         rows = [
-            r for r in self.rows.values() if r["client_id"] == client_id and r["status"] == status
+            r for r in self.rows.values() if r.get(board[0]) == board[1] and r["status"] == status
         ]
         return [r["id"] for r in self._sorted(rows)]
 
     def create(self, owner_id: UUID, data: dict[str, Any]) -> dict[str, Any]:
-        if data["client_id"] not in {CLIENT_A, CLIENT_B}:
+        if data.get("client_id") not in {CLIENT_A, CLIENT_B, None} or data.get(
+            "project_id"
+        ) not in {PROJECT, None}:
             raise UnknownClientError
         now = datetime.now(UTC).isoformat()
         row = {
@@ -70,7 +71,7 @@ class InMemoryTaskRepo:
             **data,
             "id": str(uuid4()),
             "owner_id": str(owner_id),
-            "position": len(self.column(data["client_id"], data["status"])),
+            "position": len(self.column(board_of(data), data["status"])),
             "completed_at": None,
             "created_at": now,
             "updated_at": now,
@@ -207,3 +208,45 @@ def test_delete_task(board) -> None:
     a = add(client, "A")
     assert client.delete(f"/tasks/{a['id']}").status_code == 204
     assert client.delete(f"/tasks/{a['id']}").status_code == 404
+
+
+# ---------- Projets perso (sans client) ----------
+
+
+def test_task_in_personal_project(board) -> None:
+    client, _ = board
+    res = client.post("/tasks", json={"project_id": PROJECT, "title": "Chapitre 2 du PFE"})
+    assert res.status_code == 201, res.text
+    task = res.json()
+    assert task["client_id"] is None
+    assert task["project_id"] == PROJECT
+    add(client, "Tâche client")
+    tasks = client.get("/tasks", params={"project_id": PROJECT}).json()
+    assert [t["title"] for t in tasks] == ["Chapitre 2 du PFE"]
+
+
+def test_move_inside_personal_project(board) -> None:
+    client, _ = board
+    for title in ("A", "B"):
+        client.post("/tasks", json={"project_id": PROJECT, "title": title})
+    add(client, "Client", status="done")
+    a = client.get("/tasks", params={"project_id": PROJECT}).json()[0]
+    tasks = client.post(f"/tasks/{a['id']}/move", json={"status": "done", "index": 0}).json()
+    # Seules les tâches du projet sont renvoyées : la tâche du client n'est pas mélangée
+    assert titles(tasks, "done") == ["A"]
+    assert titles(tasks, "todo") == ["B"]
+
+
+@pytest.mark.parametrize(
+    "board_ids",
+    [{}, {"client_id": CLIENT_A, "project_id": PROJECT}],
+)
+def test_task_needs_exactly_one_board(board, board_ids: dict) -> None:
+    client, _ = board
+    assert client.post("/tasks", json={"title": "X", **board_ids}).status_code == 422
+
+
+def test_list_rejects_both_filters(board) -> None:
+    client, _ = board
+    res = client.get("/tasks", params={"client_id": CLIENT_A, "project_id": PROJECT})
+    assert res.status_code == 400
