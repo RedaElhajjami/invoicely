@@ -7,7 +7,7 @@ import { AccountModePicker } from "@/components/account-mode-picker";
 import { CheckIcon } from "@/components/icons";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
-import { SampleInvoice } from "@/components/sample-invoice";
+import { NestFeed } from "@/components/landing/nest-feed";
 import { homePath, syncAccountMode } from "@/lib/account-mode";
 import { useT } from "@/lib/i18n/provider";
 import { createClient } from "@/lib/supabase/client";
@@ -159,8 +159,8 @@ export default function LoginPage() {
             ))}
           </ul>
         </div>
-        <div aria-hidden="true" className="w-full max-w-md rotate-[1.5deg]">
-          <SampleInvoice compact />
+        <div className="w-full max-w-md">
+          <NestFeed />
         </div>
       </aside>
     </div>
