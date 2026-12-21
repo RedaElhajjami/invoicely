@@ -18,6 +18,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-5">
         <Logo />
         <div className="flex items-center gap-3">
+          <a href="#pricing" className="btn btn-quiet hidden sm:inline-flex">
+            {t.home.pricingNav}
+          </a>
           <LanguageSwitcher />
           <Link href="/login" className="btn btn-quiet">
             {t.home.login}
@@ -113,6 +116,70 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 </li>
               ))}
             </ul>
+          </Reveal>
+        </section>
+
+        {/* Tarifs : affichés seulement, le paiement viendra plus tard */}
+        <section id="pricing" className="scroll-mt-6 mx-auto w-full max-w-6xl px-6 pb-24">
+          <Reveal>
+            <h2 className="display text-4xl font-bold sm:text-5xl">{t.home.pricingTitle}</h2>
+            <p className="mt-4 max-w-xl text-lg text-pencil">{t.home.pricingIntro}</p>
+          </Reveal>
+          <div className="mt-12 grid items-stretch gap-5 lg:grid-cols-3">
+            {t.home.plans.map((plan, i) => {
+              const best = plan.id === "year";
+              return (
+                <Reveal key={plan.id} delay={i * 120} className="h-full">
+                  <div
+                    className={`relative flex h-full flex-col rounded-3xl p-7 transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+                      best ? "bg-night text-night-text" : "sheet"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className={`text-lg font-bold ${best ? "text-white" : ""}`}>{plan.name}</h3>
+                      {best ? (
+                        <span className="rounded-full bg-highlighter px-3 py-1 text-xs font-bold text-night">
+                          {t.home.pricingBest} {plan.save}
+                        </span>
+                      ) : (
+                        plan.save && (
+                          <span className="rounded-full bg-paid-wash px-3 py-1 text-xs font-bold text-paid">{plan.save}</span>
+                        )
+                      )}
+                    </div>
+                    <p className="mt-6 flex items-baseline gap-2">
+                      <span className={`display text-6xl font-bold ${best ? "text-white" : ""}`}>{plan.price}</span>
+                      <span className={best ? "" : "text-pencil"}>{plan.per}</span>
+                    </p>
+                    <p className={`mt-2 text-sm font-semibold ${best ? "text-highlighter" : "text-ink"}`}>{plan.note}</p>
+                    <p className={`mt-7 text-sm font-semibold ${best ? "text-white" : ""}`}>{t.home.pricingIncluded}</p>
+                    <ul className="mt-3 flex-1 space-y-2.5 text-sm">
+                      {t.home.pricingFeatures.map((feature) => (
+                        <li key={feature} className="flex items-start gap-2.5">
+                          <span
+                            className={`mt-0.5 grid size-4.5 shrink-0 place-items-center rounded-full ${
+                              best ? "bg-highlighter text-night" : "bg-ink-wash text-ink"
+                            }`}
+                          >
+                            <CheckIcon size={11} strokeWidth={3} />
+                          </span>
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      href="/login"
+                      className={`btn btn-lg mt-8 w-full ${best ? "bg-highlighter text-night hover:bg-white" : "btn-secondary"}`}
+                    >
+                      {t.home.pricingCta}
+                    </Link>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
+          <Reveal delay={300}>
+            <p className="mt-8 text-center text-pencil">{t.home.pricingFree}</p>
           </Reveal>
         </section>
 
