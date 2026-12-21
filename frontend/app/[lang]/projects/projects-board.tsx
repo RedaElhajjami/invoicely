@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
 
+import { EmptyState } from "@/components/empty-state";
+import { BoardIcon } from "@/components/icons";
 import { apiFetch } from "@/lib/api";
 import { useT } from "@/lib/i18n/provider";
 import type { Client, GitHubIssue, Task, TaskInput, TaskStatus } from "@/lib/types";
@@ -14,6 +16,18 @@ import { TaskCard } from "./task-card";
 import { TaskForm } from "./task-form";
 
 const LAST_CLIENT_KEY = "invoicely:projects:client";
+
+// Couleur de chaque colonne : gris (à faire), surligneur (en cours), vert (fait)
+const COLUMN_TONE: Record<TaskStatus, string> = {
+  todo: "border-t-pencil/40",
+  in_progress: "border-t-highlighter",
+  done: "border-t-paid",
+};
+const COLUMN_DOT: Record<TaskStatus, string> = {
+  todo: "bg-pencil/50",
+  in_progress: "bg-highlighter",
+  done: "bg-paid",
+};
 
 export function ProjectsBoard() {
   const t = useT();
@@ -148,16 +162,17 @@ export function ProjectsBoard() {
 
   if (clients.length === 0) {
     return (
-      <div className="sheet border-dashed p-10 text-center">
-        <p className="font-semibold">{t.projects.noClients}</p>
-        <p className="mt-1 text-pencil">
-          {t.projects.noClientsText}{" "}
-          <Link href="/clients" className="font-semibold text-ink hover:underline">
+      <EmptyState
+        Icon={BoardIcon}
+        title={t.projects.noClients}
+        action={
+          <Link href="/clients" className="btn btn-primary">
             {t.projects.addFirstClient}
           </Link>
-          .
-        </p>
-      </div>
+        }
+      >
+        {t.projects.noClientsText}
+      </EmptyState>
     );
   }
 
@@ -212,16 +227,19 @@ export function ProjectsBoard() {
                       setDropTarget(null);
                   }}
                   onDrop={(e) => onDrop(e, status)}
-                  className={`min-h-48 rounded border p-3 transition-colors ${
-                    over ? "border-ink bg-ink-wash/60" : "border-rule bg-paper"
+                  className={`min-h-48 rounded-2xl border border-t-4 p-3 transition-colors ${COLUMN_TONE[status]} ${
+                    over ? "border-ink bg-ink-wash/60" : "border-rule bg-sheet/60"
                   }`}
                 >
                   <h2
                     id={`col-${status}`}
                     className="mb-3 flex items-center justify-between px-1 text-sm font-bold"
                   >
-                    {t.projects.columns[status]}
-                    <span className="figures rounded-full bg-sheet px-2 text-xs font-semibold text-pencil">
+                    <span className="flex items-center gap-2">
+                      <span aria-hidden="true" className={`size-2.5 rounded-full ${COLUMN_DOT[status]}`} />
+                      {t.projects.columns[status]}
+                    </span>
+                    <span className="figures rounded-full bg-paper px-2 text-xs font-semibold text-pencil">
                       {column.length}
                     </span>
                   </h2>

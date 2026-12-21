@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { AppNav } from "@/components/app-nav";
+import { PlusIcon } from "@/components/icons";
 import { PageHeader, PageShell } from "@/components/page-header";
 import { getDictionary, toLocale } from "@/lib/i18n";
 
@@ -17,6 +18,7 @@ export default async function InvoicesPage({ params }: PageProps<"/[lang]/invoic
           description={t.invoices.description}
           actions={
             <Link href="/invoices/new" className="btn btn-primary">
+              <PlusIcon size={16} />
               {t.invoices.newInvoice}
             </Link>
           }

@@ -18,6 +18,15 @@ export function formatMoneyCompact(cents: number, currency: string, locale: Loca
   }).format(cents / 100);
 }
 
+/** Comme formatMoney, sans ",00" quand le montant tombe juste (grands titres). */
+export function formatMoneyShort(cents: number, currency = "EUR", locale: Locale = "fr"): string {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
+    style: "currency",
+    currency,
+    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+  }).format(cents / 100);
+}
+
 const DATE_STYLES = {
   short: { day: "numeric", month: "short", year: "numeric" },
   long: { day: "numeric", month: "long", year: "numeric" },
@@ -66,6 +75,7 @@ export function makeFormat(locale: Locale) {
   return {
     locale,
     money: (cents: number, currency?: string) => formatMoney(cents, currency, locale),
+    moneyShort: (cents: number, currency?: string) => formatMoneyShort(cents, currency, locale),
     moneyCompact: (cents: number, currency: string) => formatMoneyCompact(cents, currency, locale),
     date: (iso: string, style: DateStyle = "short") => formatDate(iso, style, locale),
     number: (value: number) => formatNumber(value, locale),

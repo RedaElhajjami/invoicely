@@ -67,9 +67,12 @@ export function ProfileForm() {
 
   return (
     <form onSubmit={handleSubmit} aria-labelledby="profile-title" className="sheet space-y-5 p-6">
-      <h2 id="profile-title" className="text-lg font-bold">
-        {t.settings.profile}
-      </h2>
+      <div>
+        <h2 id="profile-title" className="text-lg font-bold">
+          {t.settings.profile}
+        </h2>
+        <p className="mt-1 text-sm text-pencil">{t.settings.profileHint}</p>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="field">
           {t.settings.fullName}

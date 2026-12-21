@@ -140,6 +140,36 @@ export const en: Dictionary = {
       site: { title: "Monitor a site", text: "Get notified if it goes down." },
       task: { title: "Organise a project", text: "A task board per client." },
     },
+    headlineBefore: "You're expecting ",
+    headlineAfter: ".",
+    headlineCount: (n: number) =>
+      `${n} ${plural(n, "invoice", "invoices")} still to collect.`,
+    nothingDue: "Nothing to collect right now.",
+    nothingDueText: "All your sent invoices are paid.",
+    paidThisMonth: (amount: string) => `This month, you collected ${amount}.`,
+    overdueNote: (amount: string, n: number) =>
+      `${amount} overdue on ${n} ${plural(n, "invoice", "invoices")}.`,
+    timeline: "Due dates",
+    timelineHint: "30 days before and after today",
+    today: "Today",
+    timelineEmpty: "No due dates in these two months.",
+    timelineItem: (client: string, amount: string, status: string, date: string) =>
+      `${client}, ${amount}, ${status}, ${date}`,
+    followUp: "To follow up",
+    followUpEmpty: "Nothing to follow up: no sent or draft invoices.",
+    lateBy: (n: number) => `${n} ${plural(n, "day", "days")} late`,
+    dueIn: (n: number) => (n === 0 ? "Due today" : `Due in ${n} ${plural(n, "day", "days")}`),
+    draftReady: "Draft ready to send",
+    actionRemind: "Remind",
+    actionSend: "Send",
+    actionView: "View",
+    sitesSummary: (up: number, down: number) =>
+      down > 0
+        ? `${plural(up, "site up", "sites up")}, ${down} down`
+        : plural(up, "site up", "sites up"),
+    noSites: "No monitored sites",
+    tasksSummary: (n: number) => plural(n, "task in progress", "tasks in progress"),
+    clientsSummary: (n: number) => plural(n, "client", "clients"),
     apiCheck: "Check the API connection",
     apiCall: "Call /me",
     apiNoSession: "No session",
@@ -182,6 +212,12 @@ export const en: Dictionary = {
     toCollect: "Left to collect",
     paidCount: (n: number) => `${n} ${plural(n, "paid invoice", "paid invoices")}`,
     toCollectHint: "sent and overdue invoices",
+    dueRelative: (days: number) =>
+      days === 0
+        ? "today"
+        : days > 0
+          ? `in ${days} ${plural(days, "day", "days")}`
+          : `${-days} ${plural(-days, "day", "days")} ago`,
   },
   invoiceForm: {
     newTitle: "New invoice",

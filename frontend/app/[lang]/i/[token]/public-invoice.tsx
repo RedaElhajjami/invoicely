@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { InvoiceDocument } from "@/components/invoice-document";
+import { CardIcon } from "@/components/icons";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { useT } from "@/lib/i18n/provider";
@@ -41,8 +42,12 @@ export function PublicInvoiceView() {
 
   return (
     <div className="space-y-8">
-      <div className="flex justify-end">
-        <LanguageSwitcher />
+      <div className="flex items-center justify-between gap-4">
+        <p className="flex items-center gap-2 text-sm font-semibold text-night-text">
+          <CardIcon size={16} />
+          {t.public.secure}
+        </p>
+        <LanguageSwitcher tone="dark" />
       </div>
       <InvoiceDocument
         invoice={invoice}

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { EmptyState } from "@/components/empty-state";
+import { GlobeIcon, PlusIcon } from "@/components/icons";
 import { apiFetch } from "@/lib/api";
 import { useFormat, useT } from "@/lib/i18n/provider";
 import type { Client, Monitor, MonitorInput } from "@/lib/types";
@@ -90,26 +92,47 @@ export function SitesManager() {
             {error}
           </p>
         )}
-        {downCount > 0 && (
-          <p className="rounded border border-overdue/30 bg-overdue-wash px-4 py-3 text-sm font-semibold text-overdue">
+        {downCount > 0 ? (
+          <p className="flex items-center gap-3 rounded-xl border border-overdue/30 bg-overdue-wash px-4 py-3 font-semibold text-overdue">
+            <span aria-hidden="true" className="relative flex size-2.5">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-overdue opacity-60 motion-reduce:hidden" />
+              <span className="relative inline-flex size-2.5 rounded-full bg-overdue" />
+            </span>
             {t.sites.down(downCount)}
           </p>
+        ) : (
+          monitors.some((m) => m.is_active && m.status === "up") && (
+            <p className="flex items-center gap-3 rounded-xl border border-paid/30 bg-paid-wash px-4 py-3 font-semibold text-paid">
+              <span aria-hidden="true" className="size-2.5 rounded-full bg-paid" />
+              {t.sites.allUp}
+            </p>
+          )
         )}
 
         {loading ? (
           <SkeletonSites />
         ) : monitors.length === 0 ? (
-          <div className="sheet border-dashed p-10 text-center">
-            <p className="font-semibold">{t.sites.emptyTitle}</p>
-            <p className="mt-1 text-pencil">{t.sites.emptyText}</p>
-          </div>
+          <EmptyState Icon={GlobeIcon} title={t.sites.emptyTitle}>
+            {t.sites.emptyText}
+          </EmptyState>
         ) : (
-          <ul className="sheet divide-y divide-rule">
+          <ul className="sheet divide-y divide-rule overflow-hidden">
             {monitors.map((monitor) => (
-              <li key={monitor.id} className="grid gap-4 p-5 sm:grid-cols-[1fr_auto]">
+              <li
+                key={monitor.id}
+                className={`grid gap-4 border-l-4 p-5 sm:grid-cols-[1fr_auto] ${
+                  !monitor.is_active
+                    ? "border-l-rule"
+                    : monitor.status === "down"
+                      ? "border-l-overdue"
+                      : monitor.status === "up"
+                        ? "border-l-paid"
+                        : "border-l-rule"
+                }`}
+              >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold">{monitor.name}</p>
+                    <p className="text-lg font-bold">{monitor.name}</p>
                     <SiteStatusBadge monitor={monitor} />
                   </div>
                   <a
@@ -132,13 +155,13 @@ export function SitesManager() {
                 <dl className="flex items-start gap-6 text-sm sm:justify-end">
                   <div>
                     <dt className="text-xs text-pencil">{t.sites.response}</dt>
-                    <dd className="figures font-semibold">
+                    <dd className="display text-xl font-bold">
                       {monitor.last_response_ms != null ? `${monitor.last_response_ms} ms` : "—"}
                     </dd>
                   </div>
                   <div>
                     <dt className="text-xs text-pencil">{t.sites.uptime}</dt>
-                    <dd className="figures font-semibold">
+                    <dd className="display text-xl font-bold">
                       {monitor.uptime_percent != null
                         ? `${f.number(monitor.uptime_percent)}${f.locale === "fr" ? " " : ""}%`
                         : "—"}
@@ -192,7 +215,10 @@ export function SitesManager() {
       </section>
 
       <section aria-labelledby="new-site" className="sheet p-6 lg:sticky lg:top-6">
-        <h2 id="new-site" className="mb-5 text-lg font-bold">
+        <h2 id="new-site" className="mb-5 flex items-center gap-2 text-lg font-bold">
+          <span className="grid size-8 place-items-center rounded-full bg-highlighter text-night">
+            <PlusIcon size={16} />
+          </span>
           {t.sites.newSite}
         </h2>
         <SiteForm clients={clients} onSubmit={create} />

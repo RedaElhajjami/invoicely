@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { Avatar } from "@/components/avatar";
+import { EmptyState } from "@/components/empty-state";
+import { InvoiceIcon, PlusIcon } from "@/components/icons";
 import { StatusBadge } from "@/components/status-badge";
+import { daysFromToday } from "@/lib/dates";
 import { apiFetch } from "@/lib/api";
 import { useFormat, useT } from "@/lib/i18n/provider";
 import type { InvoiceStatus, InvoiceSummary } from "@/lib/types";
@@ -39,13 +43,18 @@ export function InvoicesList() {
               key={filter || "all"}
               onClick={() => setStatus(filter)}
               aria-pressed={active}
-              className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                 active
-                  ? "border-graphite bg-graphite text-white"
+                  ? "border-night bg-night text-white"
                   : "border-rule bg-sheet text-pencil hover:border-pencil hover:text-graphite"
               }`}
             >
               {filter ? t.status[filter] : t.invoices.all}
+              {all && (
+                <span className={`figures text-xs ${active ? "text-highlighter" : "text-pencil/70"}`}>
+                  {filter ? all.filter((inv) => inv.status === filter).length : all.length}
+                </span>
+              )}
             </button>
           );
         })}
@@ -60,21 +69,22 @@ export function InvoicesList() {
       {invoices === null ? (
         <SkeletonTable label={t.invoices.loading} columns={4} />
       ) : invoices.length === 0 ? (
-        <div className="sheet border-dashed p-12 text-center">
-          <p className="font-semibold">
-            {status
-              ? t.invoices.emptyFiltered(t.status[status].toLowerCase())
-              : t.invoices.emptyTitle}
-          </p>
-          {!status && (
-            <>
-              <p className="mt-1 text-pencil">{t.invoices.emptyText}</p>
-              <Link href="/invoices/new" className="btn btn-primary mt-5">
+        <EmptyState
+          Icon={InvoiceIcon}
+          title={
+            status ? t.invoices.emptyFiltered(t.status[status].toLowerCase()) : t.invoices.emptyTitle
+          }
+          action={
+            !status && (
+              <Link href="/invoices/new" className="btn btn-primary">
+                <PlusIcon size={16} />
                 {t.invoices.newInvoice}
               </Link>
-            </>
-          )}
-        </div>
+            )
+          }
+        >
+          {!status && t.invoices.emptyText}
+        </EmptyState>
       ) : (
         <div className="sheet overflow-x-auto">
           <table className="ledger">
@@ -99,13 +109,23 @@ export function InvoicesList() {
                       {inv.number}
                     </Link>
                   </td>
-                  <td>{inv.client?.name ?? <span className="text-pencil">{t.common.deletedClient}</span>}</td>
+                  <td>
+                    <span className="flex items-center gap-3">
+                      <Avatar name={inv.client?.name ?? "?"} size="sm" />
+                      {inv.client?.name ?? <span className="text-pencil">{t.common.deletedClient}</span>}
+                    </span>
+                  </td>
                   <td
                     className={`figures whitespace-nowrap ${
                       inv.status === "overdue" ? "font-semibold text-overdue" : "text-pencil"
                     }`}
                   >
                     {f.date(inv.due_date)}
+                    {(inv.status === "sent" || inv.status === "overdue") && (
+                      <span className="block text-xs font-normal">
+                        {t.invoices.dueRelative(daysFromToday(inv.due_date))}
+                      </span>
+                    )}
                   </td>
                   <td>
                     <StatusBadge status={inv.status} />
@@ -140,28 +160,28 @@ function InvoiceTotals({ invoices }: { invoices: InvoiceSummary[] }) {
   }
 
   return (
-    <dl className="grid gap-px overflow-hidden rounded border border-rule bg-rule sm:grid-cols-2">
+    <dl className="sheet grid divide-rule sm:grid-cols-2 sm:divide-x">
       {[...byCurrency.entries()].map(([currency, sums]) => (
         <div key={currency} className="contents">
-          <div className="bg-sheet p-5">
-            <dt className="text-sm text-pencil">{t.invoices.totalPaid}{byCurrency.size > 1 ? ` (${currency})` : ""}</dt>
-            <dd className="figures mt-1 text-2xl font-extrabold tracking-tight text-paid">
-              {f.money(sums.paid, currency)}
+          <div className="p-5 sm:px-6">
+            <dt className="text-sm font-semibold text-pencil">
+              {t.invoices.totalPaid}
+              {byCurrency.size > 1 ? ` (${currency})` : ""}
+            </dt>
+            <dd className="display mt-1 text-4xl font-bold text-paid">
+              {f.moneyShort(sums.paid, currency)}
             </dd>
-            <dd className="mt-1 text-xs text-pencil">
-              {t.invoices.paidCount(sums.paidCount)}
-            </dd>
+            <dd className="mt-1 text-sm text-pencil">{t.invoices.paidCount(sums.paidCount)}</dd>
           </div>
-          <div className="bg-sheet p-5">
-            <dt className="text-sm text-pencil">{t.invoices.toCollect}{byCurrency.size > 1 ? ` (${currency})` : ""}</dt>
-            <dd className="figures mt-1 text-2xl font-extrabold tracking-tight">
-              {sums.due > 0 ? (
-                <span className="highlight">{f.money(sums.due, currency)}</span>
-              ) : (
-                f.money(0, currency)
-              )}
+          <div className="p-5 sm:px-6">
+            <dt className="text-sm font-semibold text-pencil">
+              {t.invoices.toCollect}
+              {byCurrency.size > 1 ? ` (${currency})` : ""}
+            </dt>
+            <dd className="display mt-1 text-4xl font-bold">
+              <span className={sums.due > 0 ? "highlight" : ""}>{f.moneyShort(sums.due, currency)}</span>
             </dd>
-            <dd className="mt-1 text-xs text-pencil">{t.invoices.toCollectHint}</dd>
+            <dd className="mt-1 text-sm text-pencil">{t.invoices.toCollectHint}</dd>
           </div>
         </div>
       ))}

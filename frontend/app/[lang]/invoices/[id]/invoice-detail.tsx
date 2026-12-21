@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { ArrowLeftIcon } from "@/components/icons";
 import { InvoiceDocument } from "@/components/invoice-document";
 import { StatusBadge } from "@/components/status-badge";
 import { apiFetch, openProtectedFile } from "@/lib/api";
@@ -96,7 +97,11 @@ export function InvoiceDetail() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <Link href="/invoices" className="text-sm font-semibold text-pencil hover:text-graphite">
+        <Link
+          href="/invoices"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-pencil hover:text-graphite"
+        >
+          <ArrowLeftIcon size={16} />
           {t.invoiceDetail.back}
         </Link>
         <StatusBadge status={invoice.status} />

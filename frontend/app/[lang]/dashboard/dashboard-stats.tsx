@@ -1,25 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 
+import { BoardIcon, ClientsIcon, GlobeIcon } from "@/components/icons";
 import { RevenueChart } from "@/components/revenue-chart";
-import { StatusBadge } from "@/components/status-badge";
+import { Skeleton, SkeletonStats } from "@/components/skeleton";
 import { apiFetch } from "@/lib/api";
 import { useFormat, useT } from "@/lib/i18n/provider";
-import type { DashboardStats } from "@/lib/types";
-import { SkeletonStats } from "@/components/skeleton";
+import type { Client, DashboardStats, InvoiceSummary, Monitor, Task } from "@/lib/types";
 
+import { FollowUp } from "./follow-up";
+import { Timeline } from "./timeline";
+
+type Extras = { sitesUp: number; sitesDown: number; sites: number; tasks: number; clients: number };
+
+/** Le tableau de bord : une phrase qui résume l'argent attendu, l'échéancier, puis le détail. */
 export function DashboardStatsView() {
   const t = useT();
   const f = useFormat();
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [invoices, setInvoices] = useState<InvoiceSummary[] | null>(null);
+  const [extras, setExtras] = useState<Extras | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiFetch<DashboardStats>("/dashboard/stats")
-      .then(setStats)
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+    const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e));
+    apiFetch<DashboardStats>("/dashboard/stats").then(setStats).catch(fail);
+    apiFetch<InvoiceSummary[]>("/invoices").then(setInvoices).catch(fail);
+    // Les résumés du bas ne bloquent pas la page : en cas d'erreur, ils restent vides
+    Promise.all([
+      apiFetch<Monitor[]>("/monitors").catch(() => [] as Monitor[]),
+      apiFetch<Task[]>("/tasks").catch(() => [] as Task[]),
+      apiFetch<Client[]>("/clients").catch(() => [] as Client[]),
+    ]).then(([monitors, tasks, clients]) => {
+      const active = monitors.filter((m) => m.is_active);
+      setExtras({
+        sites: active.length,
+        sitesUp: active.filter((m) => m.status === "up").length,
+        sitesDown: active.filter((m) => m.status === "down").length,
+        tasks: tasks.filter((task) => task.status === "in_progress").length,
+        clients: clients.length,
+      });
+    });
   }, []);
 
   if (error) {
@@ -29,106 +52,133 @@ export function DashboardStatsView() {
       </p>
     );
   }
-  if (!stats) return <SkeletonStats />;
+  if (!stats || !invoices) return <DashboardSkeleton />;
 
-  const totals = stats.totals.length
-    ? stats.totals
-    : [{ currency: "EUR", invoiced: 0, paid: 0, pending: 0, overdue: 0 }];
+  // La devise principale : celle où vous avez le plus facturé
+  const main = [...stats.totals].sort((a, b) => b.invoiced - a.invoiced)[0] ?? {
+    currency: "EUR",
+    invoiced: 0,
+    paid: 0,
+    pending: 0,
+    overdue: 0,
+  };
+  const expected = main.pending + main.overdue;
+  const toCollect = stats.counts.sent + stats.counts.overdue;
+  const months = stats.monthly.find((m) => m.currency === main.currency)?.months ?? [];
+  const thisMonth = months.at(-1)?.paid ?? 0;
 
   return (
-    <div className="space-y-10">
-      {totals.map((tot) => (
-        <section key={tot.currency} aria-label={t.dashboard.amountsIn(tot.currency)}>
-          {stats.totals.length > 1 && (
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-pencil">
-              {tot.currency}
-            </h2>
+    <div className="space-y-6">
+      {/* La phrase d'accueil : ce que vous attendez, en grand */}
+      <section aria-live="polite" className="max-w-4xl pb-2">
+        <h1 className="display text-[clamp(2.4rem,1.4rem+3.6vw,4rem)] leading-[1.02] font-bold">
+          {expected > 0 ? (
+            <>
+              {t.dashboard.headlineBefore}
+              <span className="highlight whitespace-nowrap">
+                {f.moneyShort(expected, main.currency)}
+                {t.dashboard.headlineAfter}
+              </span>
+              <br />
+              {t.dashboard.headlineCount(toCollect)}
+            </>
+          ) : (
+            t.dashboard.nothingDue
           )}
-          <dl className="grid gap-px overflow-hidden rounded border border-rule bg-rule sm:grid-cols-4">
-            <Figure label={t.dashboard.invoiced} value={f.money(tot.invoiced, tot.currency)} />
-            <Figure label={t.dashboard.paid} value={f.money(tot.paid, tot.currency)} tone="text-paid" />
-            <Figure
-              label={t.dashboard.pending}
-              value={f.money(tot.pending, tot.currency)}
-              highlight={tot.pending > 0}
-              hint={t.dashboard.invoiceCount(stats.counts.sent)}
-            />
-            <Figure
-              label={t.dashboard.overdue}
-              value={f.money(tot.overdue, tot.currency)}
-              tone={tot.overdue > 0 ? "text-overdue" : undefined}
-              hint={t.dashboard.invoiceCount(stats.counts.overdue)}
-            />
-          </dl>
-        </section>
-      ))}
-
-      {(stats.monthly ?? []).map((m) => (
-        <RevenueChart key={m.currency} data={m} />
-      ))}
-
-      <section className="space-y-3">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-lg font-bold">{t.dashboard.recent}</h2>
-          <Link href="/invoices" className="text-sm font-semibold text-ink hover:text-ink-deep">
-            {t.common.seeAll}
-          </Link>
-        </div>
-        {stats.recent.length === 0 ? (
-          <p className="text-pencil">{t.dashboard.noInvoices}</p>
-        ) : (
-          <table className="ledger ledger-flush">
-            <thead>
-              <tr>
-                <th>{t.invoices.number}</th>
-                <th>{t.common.client}</th>
-                <th>{t.invoices.status}</th>
-                <th className="text-right">{t.common.total}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stats.recent.map((inv) => (
-                <tr key={inv.id}>
-                  <td className="font-semibold">
-                    <Link href={`/invoices/${inv.id}`} className="hover:text-ink">
-                      {inv.number}
-                    </Link>
-                  </td>
-                  <td>{inv.client?.name ?? "—"}</td>
-                  <td>
-                    <StatusBadge status={inv.status} />
-                  </td>
-                  <td className="figures text-right">{f.money(inv.total, inv.currency)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        </h1>
+        <p className="mt-4 text-lg text-pencil">
+          {stats.counts.sent + stats.counts.paid + stats.counts.overdue === 0
+            ? t.dashboard.summaryEmpty
+            : t.dashboard.paidThisMonth(f.moneyShort(thisMonth, main.currency))}{" "}
+          {main.overdue > 0 && (
+            <span className="font-semibold text-overdue">
+              {t.dashboard.overdueNote(
+                f.moneyShort(main.overdue, main.currency),
+                stats.counts.overdue,
+              )}
+            </span>
+          )}
+        </p>
       </section>
+
+      <Timeline invoices={invoices} />
+
+      <div className="grid items-start gap-6 xl:grid-cols-[1.15fr_1fr] [&>*]:min-w-0">
+        <FollowUp invoices={invoices} />
+        {stats.monthly.map((m) => (
+          <RevenueChart key={m.currency} data={m} />
+        ))}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Summary href="/sites" Icon={GlobeIcon} tone={extras?.sitesDown ? "bg-overdue" : "bg-paid"}>
+          {extras &&
+            (extras.sites === 0 ? (
+              <span className="text-pencil">{t.dashboard.noSites}</span>
+            ) : (
+              <>
+                <Count n={extras.sitesUp} /> {t.dashboard.sitesSummary(extras.sitesUp, extras.sitesDown)}
+              </>
+            ))}
+        </Summary>
+        <Summary href="/projects" Icon={BoardIcon} tone="bg-highlighter">
+          {extras && (
+            <>
+              <Count n={extras.tasks} /> {t.dashboard.tasksSummary(extras.tasks)}
+            </>
+          )}
+        </Summary>
+        <Summary href="/clients" Icon={ClientsIcon} tone="bg-ink">
+          {extras && (
+            <>
+              <Count n={extras.clients} /> {t.dashboard.clientsSummary(extras.clients)}
+            </>
+          )}
+        </Summary>
+      </div>
     </div>
   );
 }
 
-function Figure({
-  label,
-  value,
+function Count({ n }: { n: number }) {
+  return <span className="display mr-1 text-2xl font-bold text-graphite">{n}</span>;
+}
+
+/** Un résumé d'une autre partie de l'app, cliquable. */
+function Summary({
+  href,
+  Icon,
   tone,
-  highlight,
-  hint,
+  children,
 }: {
-  label: string;
-  value: string;
-  tone?: string;
-  highlight?: boolean;
-  hint?: string;
+  href: string;
+  Icon: ComponentType<{ size?: number }>;
+  tone: string;
+  children: ReactNode;
 }) {
   return (
-    <div className="bg-sheet p-5">
-      <dt className="text-sm text-pencil">{label}</dt>
-      <dd className={`figures mt-1 text-2xl font-extrabold tracking-tight ${tone ?? ""}`}>
-        {highlight ? <span className="highlight">{value}</span> : value}
-      </dd>
-      {hint && <dd className="mt-1 text-xs text-pencil">{hint}</dd>}
+    <Link
+      href={href}
+      className="sheet group flex min-h-16 items-center gap-3 px-5 py-3 text-pencil transition-colors hover:border-ink"
+    >
+      <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${tone}`} />
+      <span className="flex-1">{children ?? <Skeleton className="h-4 w-32" />}</span>
+      <span className="text-rule transition-colors group-hover:text-ink">
+        <Icon size={18} />
+      </span>
+    </Link>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="max-w-3xl space-y-4 pb-2">
+        <Skeleton className="h-14 w-4/5" />
+        <Skeleton className="h-14 w-3/5" />
+        <Skeleton className="h-5 w-2/5" />
+      </div>
+      <SkeletonStats />
     </div>
   );
 }

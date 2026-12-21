@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { Avatar } from "@/components/avatar";
+import { EmptyState } from "@/components/empty-state";
+import { ClientsIcon, PlusIcon } from "@/components/icons";
 import { apiFetch } from "@/lib/api";
 import { useT } from "@/lib/i18n/provider";
 import type { Client, ClientInput } from "@/lib/types";
@@ -64,10 +67,9 @@ export function ClientsManager() {
         {loading ? (
           <SkeletonTable label={t.clients.loading} />
         ) : clients.length === 0 ? (
-          <div className="sheet border-dashed p-10 text-center">
-            <p className="font-semibold">{t.clients.emptyTitle}</p>
-            <p className="mt-1 text-pencil">{t.clients.emptyText}</p>
-          </div>
+          <EmptyState Icon={ClientsIcon} title={t.clients.emptyTitle}>
+            {t.clients.emptyText}
+          </EmptyState>
         ) : (
           <div className="sheet overflow-x-auto">
             <table className="ledger">
@@ -96,8 +98,13 @@ export function ClientsManager() {
                   ) : (
                     <tr key={client.id}>
                       <td>
-                        <p className="font-semibold">{client.name}</p>
-                        {client.company && <p className="text-pencil">{client.company}</p>}
+                        <div className="flex items-center gap-3">
+                          <Avatar name={client.name} />
+                          <div className="min-w-0">
+                            <p className="font-semibold">{client.name}</p>
+                            {client.company && <p className="text-pencil">{client.company}</p>}
+                          </div>
+                        </div>
                       </td>
                       <td className="max-w-56 truncate text-pencil">{client.email}</td>
                       <td>
@@ -126,7 +133,10 @@ export function ClientsManager() {
       </section>
 
       <section aria-labelledby="new-client" className="sheet p-6 lg:sticky lg:top-6">
-        <h2 id="new-client" className="mb-5 text-lg font-bold">
+        <h2 id="new-client" className="mb-5 flex items-center gap-2 text-lg font-bold">
+          <span className="grid size-8 place-items-center rounded-full bg-highlighter text-night">
+            <PlusIcon size={16} />
+          </span>
           {t.clients.newClient}
         </h2>
         <ClientForm onSubmit={create} />

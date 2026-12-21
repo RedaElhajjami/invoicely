@@ -1,4 +1,5 @@
 import { AppNav } from "@/components/app-nav";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { PageHeader, PageShell } from "@/components/page-header";
 import { getDictionary, toLocale } from "@/lib/i18n";
 
@@ -17,7 +18,16 @@ export default async function SettingsPage({ params }: PageProps<"/[lang]/settin
         />
         <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
           <ProfileForm />
-          <GitHubConnection />
+          <div className="space-y-8">
+            <GitHubConnection />
+            <section aria-labelledby="language-title" className="sheet space-y-3 p-6">
+              <h2 id="language-title" className="text-lg font-bold">
+                {t.settings.languageTitle}
+              </h2>
+              <p className="text-sm text-pencil">{t.settings.languageHint}</p>
+              <LanguageSwitcher />
+            </section>
+          </div>
         </div>
       </PageShell>
     </>

@@ -139,6 +139,37 @@ export const fr = {
       site: { title: "Surveiller un site", text: "Soyez prévenu s'il tombe." },
       task: { title: "Organiser un projet", text: "Un tableau de tâches par client." },
     },
+    headlineBefore: "Vous attendez ",
+    headlineAfter: ".",
+    headlineCount: (n: number) =>
+      `Encore ${n} ${plural(n, "facture", "factures")} à encaisser.`,
+    nothingDue: "Rien à encaisser pour l'instant.",
+    nothingDueText: "Toutes vos factures envoyées sont payées.",
+    paidThisMonth: (amount: string) => `Ce mois-ci, vous avez encaissé ${amount}.`,
+    overdueNote: (amount: string, n: number) =>
+      `${amount} en retard sur ${n} ${plural(n, "facture", "factures")}.`,
+    timeline: "Échéancier",
+    timelineHint: "30 jours avant et après aujourd'hui",
+    today: "Aujourd'hui",
+    timelineEmpty: "Aucune échéance sur ces deux mois.",
+    timelineItem: (client: string, amount: string, status: string, date: string) =>
+      `${client}, ${amount}, ${status}, ${date}`,
+    followUp: "À suivre",
+    followUpEmpty: "Rien à suivre : aucune facture envoyée ou en brouillon.",
+    lateBy: (n: number) => `En retard de ${n} ${plural(n, "jour", "jours")}`,
+    dueIn: (n: number) =>
+      n === 0 ? "Échéance aujourd'hui" : `Échéance dans ${n} ${plural(n, "jour", "jours")}`,
+    draftReady: "Brouillon à envoyer",
+    actionRemind: "Relancer",
+    actionSend: "Envoyer",
+    actionView: "Voir",
+    sitesSummary: (up: number, down: number) =>
+      down > 0
+        ? `${plural(up, "site en ligne", "sites en ligne")}, ${down} hors ligne`
+        : plural(up, "site en ligne", "sites en ligne"),
+    noSites: "Aucun site surveillé",
+    tasksSummary: (n: number) => plural(n, "tâche en cours", "tâches en cours"),
+    clientsSummary: (n: number) => plural(n, "client", "clients"),
     apiCheck: "Vérifier la connexion à l'API",
     apiCall: "Appeler /me",
     apiNoSession: "Pas de session",
@@ -181,6 +212,12 @@ export const fr = {
     toCollect: "Reste à encaisser",
     paidCount: (n: number) => `${n} ${plural(n, "facture payée", "factures payées")}`,
     toCollectHint: "factures envoyées et en retard",
+    dueRelative: (days: number) =>
+      days === 0
+        ? "aujourd'hui"
+        : days > 0
+          ? `dans ${days} ${plural(days, "jour", "jours")}`
+          : `il y a ${-days} ${plural(-days, "jour", "jours")}`,
   },
   invoiceForm: {
     newTitle: "Nouvelle facture",

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { CheckIcon } from "@/components/icons";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { SampleInvoice } from "@/components/sample-invoice";
@@ -127,11 +128,23 @@ export default function LoginPage() {
         </main>
       </div>
 
-      <aside
-        aria-hidden="true"
-        className="hidden items-center justify-center border-l border-rule bg-ink-wash px-12 lg:flex"
-      >
-        <div className="w-full max-w-md rotate-[1.5deg]">
+      <aside className="hidden flex-col justify-center gap-12 bg-night px-12 py-12 text-night-text lg:flex xl:px-20">
+        <div>
+          <h2 className="display max-w-md text-4xl leading-[1.05] font-bold text-white">
+            {t.login.asideTitle}
+          </h2>
+          <ul className="mt-6 space-y-3">
+            {t.login.asidePoints.map((point) => (
+              <li key={point} className="flex items-center gap-3 font-semibold">
+                <span className="grid size-6 place-items-center rounded-full bg-highlighter text-night">
+                  <CheckIcon size={14} strokeWidth={3} />
+                </span>
+                {point}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div aria-hidden="true" className="w-full max-w-md rotate-[1.5deg]">
           <SampleInvoice compact />
         </div>
       </aside>
